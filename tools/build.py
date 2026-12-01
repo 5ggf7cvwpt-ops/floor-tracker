@@ -16,5 +16,5 @@ out.write_text(html)
 print(f"wrote {out} ({out.stat().st_size / 1e6:.2f} MB)")
 mob = root / "senate-floor-mobile.html"
 mob.write_text(html.replace('<html lang="en">', '<html lang="en" data-mobile="1">', 1).replace("<title>Senate Floor Live</title>", "<title>Senate Floor Mobile</title>", 1)
-               .replace('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#fcfcfa">\n<meta name="apple-mobile-web-app-capable" content="yes">', 1))
+               .replace('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#fcfcfa">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Senate Floor">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="manifest" href="manifest.webmanifest">', 1))
 print(f"wrote {mob} ({mob.stat().st_size / 1e6:.2f} MB)")
