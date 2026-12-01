@@ -938,7 +938,11 @@ $("deskScroll").addEventListener("scroll", () => { if (!tip.hidden) hideTip(true
 
 /* ───────── Caption feed ───────── */
 const F = { segs: [], next: 0, results: new Map(), inflight: 0, ended: false, lastGrowth: Date.now(), total: 0, loadedInitial: false };
-async function get(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.text(); }
+async function get(url, ms = 15000) {   // a stalled download must not hold up the captions queued behind it
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { cache: "no-store", signal: ac.signal }); if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return await r.text(); }
+  finally { clearTimeout(tm); }
+}
 async function pollPlaylist() {
   let txt;
   try { txt = await get(LIVE_HOST + day.fname + "/master/text_1.m3u8?_=" + Date.now()); errorNote = ""; }
