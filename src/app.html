@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senate Floor Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<header class="mast">
+  <h1>United States Senate <span class="sub">Floor Proceedings</span></h1>
+  <span class="dateline" id="dayLabel"></span>
+  <span class="eyebrow" id="congressLine"></span>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">Connecting</span></div>
+</header>
+<div class="controls">
+  <button class="btn primary" id="pauseBtn" title="Pause or resume (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pause</span></button>
+  <button class="btn" id="catchBtn" title="Jump to the latest (End)">Catch up</button>
+  <button class="btn" id="bookmarkBtn" hidden>Where I left off</button>
+  <label class="find"><input id="findInput" type="search" placeholder="Find in transcript" aria-label="Find in transcript"><span class="count" id="findCount"></span></label>
+  <label class="toggle"><input type="checkbox" id="notesToggle"> Procedure notes</label>
+  <label class="toggle"><input type="checkbox" id="capsToggle"> All caps</label>
+  <span class="alertwrap"><button class="btn" id="alertBtn" aria-haspopup="true">Alerts</button><div class="alertpanel" id="alertPanel" hidden></div></span>
+  <button class="btn" id="videoBtn" title="Watch the floor video; click any timestamp to play from that moment">Video</button>
+  <button class="btn" id="saveBtn">Save .txt</button>
+  <span class="sizer" role="group" aria-label="Text size"><button class="btn" id="txSmaller" title="Smaller text">A−</button><button class="btn" id="txBigger" title="Larger text">A+</button></span>
+  <span class="spacer"></span>
+  <span class="rc" id="rc" hidden aria-live="polite"><span class="l" id="rcL">ROLL CALL</span><span class="dots" id="rcDots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span><span><span class="y" id="rcY">0</span> YEA</span><span><span class="n" id="rcN">0</span> NAY</span><span class="small" id="rcNV"></span></span>
+  <span class="key" id="key"><span class="k-motion">Motion</span><span class="k-chair">Chair</span><span class="k-term">Term</span><span class="k-name">Name</span><span class="k-bill">Measure</span></span>
+</div>
+<section class="banner" id="banner" aria-live="polite">
+  <div><div class="lbl">Now before the Senate</div><div class="item" id="bnItem">Reading today's proceedings…</div><div class="q" id="bnQ"></div></div>
+  <div class="state" id="bnState">—</div>
+</section>
+<div class="strip" id="strip" hidden></div>
+<nav class="tabs mtabs" id="mtabs" role="tablist" aria-label="Views"></nav>
+<main class="panes" id="panes" data-view="tx">
+  <section class="pane main" aria-label="Transcript">
+    <div class="pane-head"><span>Transcript · closed captions</span><span class="meta" id="txMeta"></span></div>
+    <div class="scroll" id="txScroll">
+      <div id="transcript">
+        <div class="tx" id="tx"></div>
+        <div class="empty" id="txEmpty"><h2>Loading today's floor captions…</h2><p>The transcript comes from the closed-caption track of the Senate Recording Studio's floor stream. Everything said since the stream started today loads first; new lines then arrive every few seconds.</p></div>
+      </div>
+      <div class="jump" id="jump" hidden><button class="btn primary" id="jumpBtn">↓ Jump to live</button></div>
+    </div>
+  </section>
+  <aside class="pane desk" aria-label="Reference desk">
+    <div class="vdock" id="vdock" hidden>
+      <video id="vid" controls playsinline preload="none"></video>
+      <div class="vbar"><span class="small" id="vState">Senate floor · Senate Recording Studio</span><span class="spacer"></span><button class="btn small" id="vLive">Live</button><button class="btn small" id="vClose">Hide</button></div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Reference desk"></nav>
+    <div class="scroll" id="deskScroll">
+      <section class="tabpane" data-pane="log">
+        <h2>Floor Log</h2><p class="sub" id="floorMeta">From the Senate Periodical Press Gallery, checked every minute.</p>
+        <ol class="list" id="floor"></ol>
+      </section>
+      <section class="tabpane" data-pane="state" hidden></section>
+      <section class="tabpane" data-pane="votes" hidden></section>
+      <section class="tabpane" data-pane="summary" hidden></section>
+      <section class="tabpane" data-pane="watch" hidden></section>
+      <section class="tabpane" data-pane="record" hidden></section>
+      <section class="tabpane" data-pane="exec" hidden></section>
+      <section class="tabpane" data-pane="cob" hidden></section>
+      <section class="tabpane" data-pane="bills" hidden></section>
+      <section class="tabpane" data-pane="senators" hidden></section>
+      <section class="tabpane" data-pane="rules" hidden></section>
+      <section class="tabpane" data-pane="gloss" hidden></section>
+      <section class="tabpane" data-pane="prec" hidden></section>
+      <div class="foot">Captions: Senate Recording Studio floor stream (unofficial; the Congressional Record is the official text, usually the next morning). Floor log: <a href="https://www.periodicalpress.senate.gov/category/floor-logs/" target="_blank" rel="noopener" id="ppgLink">Senate Periodical Press Gallery</a>. Calendars: Secretary of the Senate. Bills: <a href="https://www.congress.gov" target="_blank" rel="noopener">Congress.gov</a>. Portraits courtesy of the U.S. Senate Historical Office, via Congress.gov. Video: <a id="videoLink" href="https://www.senate.gov/floor/index.htm" target="_blank" rel="noopener">senate.gov</a>.</div>
+    </div>
+  </aside>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script>/*__HLS__*/</script>
+<script>
+"use strict";
+const DATA = /*__DATA__*/null;
+const LIVE_HOST = "https://www-senate-gov-media-srs.akamaized.net/hls/live/2096634/stv/";
+const PPG_API = "https://www.periodicalpress.senate.gov/wp-json/wp/v2/posts";
+const CAPTION_POLL_MS = 6000, FLOOR_POLL_MS = 60000, FETCH_CONCURRENCY = 12;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* ───────── Dates (Eastern Time) ───────── */
+function etParts(ms) {
+  const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", weekday: "long", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).forEach(x => p[x.type] = x.value);
+  return p;
+}
+const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+function dayInfo(ms) {
+  const p = etParts(ms); const y = +p.year, m = +p.month, d = +p.day;
+  return { fname: "stv" + p.month + p.day + p.year.slice(2), slug: `${p.weekday.toLowerCase()}-${MONTHS[m - 1]}-${d}-${y}`,
+    label: `${p.weekday}, ${MONTHS[m - 1][0].toUpperCase() + MONTHS[m - 1].slice(1)} ${d}, ${y}`, iso: `${p.year}-${p.month}-${p.day}`, congress: Math.floor((y - 1789) / 2) + 1, session: y % 2 ? 1 : 2, hour: +p.hour };
+}
+const fmtClock = ms => new Date(ms).toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const fmtElapsed = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`; };
+const ordinal = n => n + (["th","st","nd","rd"][(n % 100 - 20) % 10] || ["th","st","nd","rd"][n % 100] || "th");
+
+/* ───────── Senators ───────── */
+const strip = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const SEN = DATA.senators.map(s => { const [last, first] = s.name.split(",").map(x => x.trim()); return Object.assign(s, { last, first: (first || "").replace(/\s+[A-Z]\.$/, ""), p: (s.party || "")[0] }); });
+const SEN_BY_LAST = {}; SEN.forEach(s => (SEN_BY_LAST[strip(s.last)] ||= []).push(s));
+const SENATORS = SEN.map(s => s.last);
+function senatorFromLabel(raw) {
+  const m = /^M(?:R|RS|S)\.?\s+(.+?)(?:\s+OF\s+(.+))?$/i.exec(raw.trim()); if (!m) return null;
+  const list = SEN_BY_LAST[strip(m[1])]; if (!list) return null;
+  if (list.length === 1) return list[0];
+  if (m[2]) return list.find(s => strip(s.state) === strip(m[2])) || null;
+  return null;
+}
+const senName = s => `${s.first} ${s.last}`;
+const POSTAL = {Alabama:"AL",Alaska:"AK",Arizona:"AZ",Arkansas:"AR",California:"CA",Colorado:"CO",Connecticut:"CT",Delaware:"DE",Florida:"FL",Georgia:"GA",Hawaii:"HI",Idaho:"ID",Illinois:"IL",Indiana:"IN",Iowa:"IA",Kansas:"KS",Kentucky:"KY",Louisiana:"LA",Maine:"ME",Maryland:"MD",Massachusetts:"MA",Michigan:"MI",Minnesota:"MN",Mississippi:"MS",Missouri:"MO",Montana:"MT",Nebraska:"NE",Nevada:"NV","New Hampshire":"NH","New Jersey":"NJ","New Mexico":"NM","New York":"NY","North Carolina":"NC","North Dakota":"ND",Ohio:"OH",Oklahoma:"OK",Oregon:"OR",Pennsylvania:"PA","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD",Tennessee:"TN",Texas:"TX",Utah:"UT",Vermont:"VT",Virginia:"VA",Washington:"WA","West Virginia":"WV",Wisconsin:"WI",Wyoming:"WY"};
+const senAff = s => `${s.p}-${POSTAL[s.state] || s.state}`;
+
+/* ───────── Casing ───────── */
+const COMMON_WORD_NAMES = new Set(["banks","justice","king","lee","paul","rounds","cotton","moody","scott","young","kelly","reed","warren","smith","johnson","graham","collins","marshall","murray","peters","kennedy","budd","britt","booker","welch","curtis","fischer","kim"]);
+const PROPER = new Map();
+const addProper = w => PROPER.set(strip(w), w);
+["Senate","Senator","Senators","Congress","Congressional","America","American","Americans","Capitol","Washington","Constitution","God","Republican","Republicans","Democrat","Democrats","Democratic","Thanksgiving","Christmas","Easter","Medicare","Medicaid","Pentagon","January","February","March","April","June","July","August","September","October","November","December","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","Iran","Israel","Ukraine","Russia","China","Mexico","Canada","Gaza","Taiwan","Venezuela","Europe","Chinese","Russian","Iranian","Israeli","Trump","Biden","Vance","Obama","Musk","Rubio","Hegseth","Bessent","Lincoln","Jefferson","Madison","Hamilton","Byrd","Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","Ohio","Oklahoma","Oregon","Pennsylvania","Tennessee","Texas","Utah","Vermont","Virginia","Wisconsin","Wyoming","Puerto","Rico","Guam"].forEach(addProper);
+SENATORS.forEach(n => { if (!n.includes(" ") && !COMMON_WORD_NAMES.has(n.toLowerCase())) addProper(n); });
+"CRA AI CCP FBI CIA NSA NATO DOD DOJ DHS IRS EPA FEMA NASA FAA FDA FCC FTC SEC NIH CDC OMB CBO GAO GOP USDA HUD ICE TSA OPM VA NDAA SNAP WIC CHIPS IVF".split(" ").forEach(a => PROPER.set(a.toLowerCase(), a));
+const LIST_NAME = new RegExp("(?<=[A-Z][\\p{L}’'-]*,\\s+(?:and\\s+)?)(" + [...COMMON_WORD_NAMES].join("|") + ")\\b|\\b(" + [...COMMON_WORD_NAMES].join("|") + ")(?=,\\s+(?:and\\s+)?[A-Z])", "gu");
+const PHRASES = [...SENATORS.filter(n => n.includes(" ")), "New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","South Carolina","South Dakota","Rhode Island","West Virginia","United States","White House","Supreme Court","Executive Calendar","Calendar of Business","Majority Leader","Minority Leader","Democratic Leader","Republican Leader","Presiding Officer","President pro tempore","Mr. President","Madam President","Mr. Chairman","Madam Chair","Armed Services","Homeland Security","Social Security","Department of Defense","Department of Justice","Department of State","Federal Reserve","District of Columbia","Rules Committee","Finance Committee","Judiciary Committee","Appropriations Committee","Foreign Relations","Veterans Affairs"]
+  .map(p => [new RegExp("\\b" + strip(p).replace(/[.]/g, "\\.").replace(/ /g, "\\s+") + "\\b", "gi"), p]);
+const TITLE_NAME = new RegExp("\\b(mr|mrs|ms|dr|senator|senators|leader|madam)(\\.?\\s+)(" + SENATORS.map(strip).sort((a, b) => b.length - a.length).join("|").replace(/ /g, "\\s+") + ")\\b", "gi");
+const NAME_BY_LOWER = new Map(SENATORS.map(n => [strip(n), n]));
+const BILL_CASE = /\b(h\.?\s?con\.?\s?res\.?|s\.?\s?con\.?\s?res\.?|h\.?\s?j\.?\s?res\.?|s\.?\s?j\.?\s?res\.?|h\.?\s?res\.?|s\.?\s?res\.?|h\.?\s?r\.?|s\.)\s?(\d+)/g;
+function smartCase(text) {
+  let s = text.toLowerCase();
+  s = s.replace(/\b([a-z][a-z'’-]*)\b/g, w => PROPER.get(w) || w);
+  for (const [re, rep] of PHRASES) s = s.replace(re, rep);
+  s = s.replace(TITLE_NAME, (_, t, sp, n) => t + sp + (NAME_BY_LOWER.get(strip(n).replace(/\s+/g, " ")) || n));
+  s = s.replace(/\b(mr|mrs|ms|dr)\./g, m => m[0].toUpperCase() + m.slice(1));
+  s = s.replace(/\bi(?=\b|['’])/g, "I");
+  s = s.replace(/\bu\.\s?s\.(?=\s|$|,)/g, "U.S.").replace(/\ba\.\s?i\./gi, "AI");
+  for (let k = 0; k < 3; k++) s = s.replace(LIST_NAME, w => w[0].toUpperCase() + w.slice(1));
+  s = s.replace(BILL_CASE, (_, pre, num) => pre.toUpperCase().replace(/\s/g, "").replace(/RES\./, " Res.").replace(/CON\./, "Con.").replace(/J\./, "J.") + " " + num);
+  s = s.replace(/(^|[.?!]\s+|:\s+|"\s*)([a-z])/g, (_, a, b) => a + b.toUpperCase());
+  return s;
+}
+
+/* ───────── Course reference data ───────── */
+const PREC = DATA.course.precedents;
+const GLOSS = DATA.course.glossary;
+const C = (y, t) => PREC.findIndex(c => c.y === y && c.t.toLowerCase().includes(t.toLowerCase()));
+const GIDX = new Map(GLOSS.map((g, i) => [g.t, i]));
+/*__NOTES__*/
+NOTES.forEach((n, i) => { n.id = i; n.cases = (n.cases || []).filter(x => x >= 0); n.gi = n.g != null ? GIDX.get(n.g) : undefined; });
+// Glossary terms not already covered by a hand-written note become dotted-underline terms.
+const GLOSS_SKIP = new Set(["Table","Pair","Degree","Journal","Recognition","Insist","Concur","Privileged","Waive","Reservation","Appeal","In relation to","Germane","Hold","Cloture","Filibuster","Parliamentarian","Reconciliation","Byrd rule","Vote-a-rama","Congressional Review Act","En bloc","Hotline","Executive Calendar","Calendar of Business","Morning business","Morning hour","Pro forma session","Nuclear option","Post-cloture time","Quorum call","Third reading","Vitiate","Regular order","Blanket hold","Substitute amendment","Amendment in the nature of a substitute","Second-degree amendment","First-degree amendment","Sufficient second","Closed session","Lay on the table","Executive session","Parliamentary inquiry","Discharge","Majority leader","Table","Reconsider","Unanimous consent","Point of order","Motion to proceed","Recess","Adjourn","Impeachment rules","Censure"]);
+const GLOSS_EXTRA = { "Adjourn": "adjourn(?:ed|s|ment)?", "Recess": "recess(?:ed)?", "Censure": "censure(?:d|s)?", "Unanimous consent": "unanimous consent", "Point of order": "points? of order", "Reconsider": "reconsider(?:ed|ation)?", "Lay on the table": "la(?:y|id) (?:it |that |the [a-z ]{2,30} )?(?:on|upon) the table", "Filling the tree": "fill(?:ing|ed)? the tree", "Majority leader": "majority leader", "Discharge": "discharge(?:d)?" };
+function glossPattern(t) {
+  if (GLOSS_EXTRA[t]) return GLOSS_EXTRA[t];
+  const parts = t.replace(/\(([^)]*)\)/g, "/$1").split("/").map(x => x.trim()).filter(x => x && !/^(house|senate)$/i.test(x));
+  return parts.map(p => {
+    const w = p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/[- ]/g, "[- ]");
+    return /[a-z]$/.test(w) ? w + "(?:s|es)?" : w;
+  }).join("|");
+}
+GLOSS.forEach((g, i) => {
+  const pat = glossPattern(g.t);
+  if (GLOSS_SKIP.has(g.t) && !GLOSS_EXTRA[g.t]) return;
+  if (["Table","Pair","Degree","Journal","Recognition","Insist","Concur","Privileged","Waive","Reservation","Appeal","In relation to","Impeachment rules","Germane","Hold"].includes(g.t)) return;
+  const covered = NOTES.some(n => n.kind === "term" && n.gi === i);
+  if (covered) return;
+  NOTES.push({ id: NOTES.length, kind: "term", re: new RegExp("\\b(?:" + pat + ")\\b", "gi"), title: g.t, text: g.d, cases: [], gi: i, auto: true });
+});
+// Precedents that each glossary term points to (from the notes).
+const GL_CASES = GLOSS.map(() => new Set());
+NOTES.forEach(n => { if (n.gi != null) n.cases.forEach(c => GL_CASES[n.gi].add(c)); });
+
+/* ───────── Bills & calendars ───────── */
+const BILLS = DATA.bills;
+const TYPES = { s: ["S.", "senate-bill"], hr: ["H.R.", "house-bill"], sres: ["S. Res.", "senate-resolution"], hres: ["H. Res.", "house-resolution"], sjres: ["S.J. Res.", "senate-joint-resolution"], hjres: ["H.J. Res.", "house-joint-resolution"], sconres: ["S. Con. Res.", "senate-concurrent-resolution"], hconres: ["H. Con. Res.", "house-concurrent-resolution"] };
+const BILL_RE = /(?<![A-Za-z]\.)\b(H\.\s?R\.|H\.\s?(?:J\.\s?|Con\.\s?)?Res\.|S\.\s?(?:J\.\s?|Con\.\s?)?Res\.|S\.)\s?(\d{1,5})\b/gi;
+const billKey = (pre, num) => pre.toLowerCase().replace(/[.\s]/g, "") + num;
+const billLabel = k => { const m = /^([a-z]+)(\d+)$/.exec(k); return m && TYPES[m[1]] ? TYPES[m[1]][0] + " " + m[2] : k; };
+const billUrl = (k, congress) => { const m = /^([a-z]+)(\d+)$/.exec(k); return m && TYPES[m[1]] ? `https://www.congress.gov/bill/${ordinal(congress)}-congress/${TYPES[m[1]][1]}/${m[2]}` : "https://www.congress.gov"; };
+const EXEC = DATA.calendars.exec, COB = DATA.calendars.cob;
+const RULES = DATA.rules.rules, RULE_BY = new Map(RULES.map(r => [r.r, r]));
+const DEFAULT_KEY = (DATA.config && DATA.config.congressApiKey) || "";
+const apiKey = () => store.get("sfl:apikey", "") || DEFAULT_KEY;
+const ROMAN = ["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI","XXII","XXIII","XXIV","XXV","XXVI","XXVII","XXVIII","XXIX","XXX","XXXI","XXXII","XXXIII","XXXIV","XXXV","XXXVI","XXXVII","XXXVIII","XXXIX","XL","XLI","XLII","XLIII","XLIV"];
+const RULE_REF = /\b[Rr]ule ([IVXL]{1,7}|\d{1,2})\b(?:,?\s*(?:paragraph|¶)\s*(\d{1,2}))?/g;
+function ruleId(x, para) { const r = /^\d+$/.test(x) ? ROMAN[+x] : x.toUpperCase(); if (!r || !RULE_BY.has(r)) return null; return para && RULE_BY.get(r).p.some(p => p.n === String(para)) ? `r-${r}-${para}` : `r-${r}`; }
+function ruleButtons(str) { if (!str) return ""; return esc(str).replace(/Rule ([IVXL]+)(?: ¶(\d+))?/g, (m, r, n) => { const id = ruleId(r, n); return id ? `<button class="rulelink" data-open-rule="${id}">${m}</button>` : m; }); }
+const NOM_BY_CAL = new Map(EXEC.nominations.map(n => [n.cal, n]));
+const ORDER_BY_NO = new Map(COB.orders.map(o => [o.order, o]));
+
+/* ───────── Names ───────── */
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const STATES = [...new Set(SEN.map(x => x.state))];
+const SEN_TITLED = new RegExp("\\b(Mr|Mrs|Ms|Senator|Leader|Dr)\\.?\\s+(" + SEN.map(x => reEsc(x.last)).sort((a, b) => b.length - a.length).join("|") + ")(?:\\s+of\\s+(" + STATES.map(reEsc).join("|") + "))?\\b", "gi");
+const DISTINCT = SEN.map(x => x.last).filter(l => SEN_BY_LAST[strip(l)].length === 1 && !COMMON_WORD_NAMES.has(l.toLowerCase()));
+const SEN_BARE = new RegExp("\\b(" + DISTINCT.map(reEsc).sort((a, b) => b.length - a.length).join("|") + "|Scott of (?:Florida|South Carolina))\\b", "g");
+const COMMON_SEN = SEN.map(x => x.last).filter(l => COMMON_WORD_NAMES.has(l.toLowerCase()) && SEN_BY_LAST[strip(l)].length === 1);
+const SEN_LIST = new RegExp("(?<=,\\s+(?:and\\s+)?|--\\s+)(" + COMMON_SEN.join("|") + ")\\b|\\b(" + COMMON_SEN.join("|") + ")(?=,)", "g");
+const NOMINEES = new Map();
+EXEC.nominations.forEach(n => {
+  const m = /^([A-Z][A-Za-z.'’ -]{3,60}?), of /.exec(n.text); if (!m || /following named/i.test(n.text)) return;
+  const tok = m[1].trim().split(/\s+/).filter(t => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(t));
+  if (tok.length < 2) return;
+  NOMINEES.set((tok[0] + " " + tok[tok.length - 1]).toLowerCase(), n.cal);
+});
+const NOMI_RE = NOMINEES.size ? new RegExp("\\b(" + [...NOMINEES.keys()].map(k => { const [f, l] = k.split(" "); return reEsc(f) + "(?:\\s+[A-Za-z.'’-]+){0,2}?\\s+" + reEsc(l); }).join("|") + ")(?:,?\\s+(?:Jr|Sr)\\.)?\\b", "gi") : null;
+function nameHits(text, push) {
+  let m;
+  SEN_TITLED.lastIndex = 0;
+  while ((m = SEN_TITLED.exec(text))) { const s = senatorFromLabel(`MR. ${m[2]}${m[3] ? " OF " + m[3] : ""}`); if (s) push(m.index, m[0].length, "sen", `data-sen="${s.id}"`); }
+  SEN_BARE.lastIndex = 0;
+  while ((m = SEN_BARE.exec(text))) { const parts = /^(.+?) of (.+)$/.exec(m[1]); const s = parts ? senatorFromLabel(`MR. ${parts[1]} OF ${parts[2]}`) : SEN_BY_LAST[strip(m[1])][0]; if (s) push(m.index, m[0].length, "sen", `data-sen="${s.id}"`); }
+  SEN_LIST.lastIndex = 0;
+  while ((m = SEN_LIST.exec(text))) { const nm = m[1] || m[2]; const s = SEN_BY_LAST[strip(nm)][0]; if (s) push(m.index, nm.length, "sen", `data-sen="${s.id}"`); }
+  if (NOMI_RE) { NOMI_RE.lastIndex = 0;
+    while ((m = NOMI_RE.exec(text))) { const w = m[1].split(/\s+/); const cal = NOMINEES.get((w[0] + " " + w[w.length - 1]).toLowerCase()); if (cal) push(m.index, m[0].length, "nomi", `data-cal="${cal}"`); } }
+}
+
+/* ───────── Annotation ───────── */
+const NOTE_ORDER = { sen: 0, nomi: 0, motion: 1, chair: 1, bill: 1, nom: 1, rule: 1, term: 2 };
+function findHits(text, isChair, execCtx) {
+  const hits = [];
+  if (UI.notes) for (const n of NOTES) {
+    if (n.chairOnly && !isChair) continue;
+    n.re.lastIndex = 0; let m;
+    while ((m = n.re.exec(text))) { if (!m[0]) { n.re.lastIndex++; continue; } hits.push({ s: m.index, e: m.index + m[0].length, kind: n.kind, attr: `data-n="${n.id}"` }); }
+  }
+  BILL_RE.lastIndex = 0; let m;
+  while ((m = BILL_RE.exec(text))) { const k = billKey(m[1], m[2]); if (TYPES[k.replace(/\d+$/, "")]) hits.push({ s: m.index, e: m.index + m[0].length, kind: "bill", attr: `data-b="${k}"` }); }
+  nameHits(text, (s0, len, kind, attr) => { if (kind !== "sen") hits.push({ s: s0, e: s0 + len, kind, attr }); else if (CUR_PID != null) noteMention("s:" + /"([^"]+)"/.exec(attr)[1], CUR_PID); });   // Senators link only as speakers
+  RULE_REF.lastIndex = 0;
+  while ((m = RULE_REF.exec(text))) { const id = ruleId(m[1], m[2]); if (id) hits.push({ s: m.index, e: m.index + m[0].length, kind: "rule", attr: `data-rule="${id}"` }); }
+  const nomRe = /\b(?:Executive Calendar|Exec\. Cal\.)\s*(?:#|No\.)\s*(\d{1,4})\b/gi;
+  while ((m = nomRe.exec(text))) hits.push({ s: m.index, e: m.index + m[0].length, kind: "nom", attr: `data-cal="${m[1]}"` });
+  const ordRe = /\b(?:Cal\.\s*(?:#|No\.)|Order No\.)\s*(\d{1,4})\b/gi;
+  while ((m = ordRe.exec(text))) hits.push({ s: m.index, e: m.index + m[0].length, kind: "nom", attr: execCtx && !/order/i.test(m[0]) ? `data-cal="${m[1]}"` : `data-order="${m[1]}"` });
+  hits.sort((a, b) => a.s - b.s || NOTE_ORDER[a.kind] - NOTE_ORDER[b.kind] || (b.e - b.s) - (a.e - a.s));
+  const out = []; let end = -1;
+  for (const h of hits) if (h.s >= end) { out.push(h); end = h.e; }
+  return out;
+}
+const MENTIONED = new Map(); // bill key -> count seen in transcript/log
+function annotate(text, isChair, track, execCtx) {
+  let html = "", pos = 0;
+  for (const h of findHits(text, isChair, execCtx)) {
+    let shown = text.slice(h.s, h.e);
+    if (h.kind === "nomi" && !UI.caps) shown = shown.replace(/(^|\s)([a-z])/g, (_, sp, c) => sp + c.toUpperCase()).replace(/\b(Jr|Sr)\b\.?/gi, (m0, x) => x[0].toUpperCase() + x.slice(1).toLowerCase() + ".");
+    const wk = h.kind === "bill" ? "b:" + /data-b="([^"]+)"/.exec(h.attr)[1] : /data-cal="([^"]+)"/.test(h.attr) ? "c:" + /data-cal="([^"]+)"/.exec(h.attr)[1] : null;
+    if (wk && track && CUR_PID != null) noteMention(wk, CUR_PID);
+    html += esc(text.slice(pos, h.s)) + `<span class="pa ${h.kind}${wk && isWatched(wk) ? " watched" : ""}" ${h.attr}>${esc(shown)}</span>`;
+    if (track && h.kind === "bill") { const k = /data-b="([^"]+)"/.exec(h.attr)[1]; MENTIONED.set(k, (MENTIONED.get(k) || 0) + 1); }
+    pos = h.e;
+  }
+  return html + esc(text.slice(pos));
+}
+
+/* ───────── Caption model ───────── */
+const M = { lines: [], paras: [], breakNext: false };
+const SPK = "(?:THE (?:ACTING )?(?:PRESIDING OFFICER|LEGISLATIVE CLERK|ASSISTANT LEGISLATIVE CLERK|CLERK|CHAIR|VICE PRESIDENT|PRESIDENT PRO TEMPORE|CHAPLAIN|SENATE CHAPLAIN))|(?:M(?:R|RS|S)\\. [A-Z][A-Z'’-]+(?: [A-Z][A-Z'’-]+)?(?: OF [A-Z]+(?: [A-Z]+)?)?)|QUORUM CALL";
+const SPEAKER_RE = new RegExp("^(?:>>\\s*)?(" + SPK + "):\\s*(.*)$");
+const LABEL_G = new RegExp("(" + SPK + "):\\s*", "g");
+function startPara(t, who) { const p = { id: M.paras.length, t, who: who || "", lines: [] }; M.paras.push(p); return p; }
+function appendLine(t, raw) {
+  let text = raw.replace(/^>>\s*/, "").trim();
+  const forced = /^>>/.test(raw);
+  const sp = SPEAKER_RE.exec(raw.replace(/^>>\s*/, ""));
+  let p = M.paras[M.paras.length - 1];
+  const prevT = M.lines.length ? M.lines[M.lines.length - 1].t : -1e9;
+  const len = p ? p.lines.reduce((a, i) => a + M.lines[i].text.length, 0) : 0;
+  if (sp) { p = startPara(t, sp[1]); text = sp[2]; }
+  else if (!p || forced || M.breakNext || t - prevT > 40 || (len > 1400 && /[.?!]$/.test(M.lines[M.lines.length - 1].text))) {
+    p = startPara(t, M.breakNext && p ? p.who : (forced ? "" : (t - prevT > 40 ? "" : p && p.who)));
+  }
+  M.breakNext = false;
+  if (M.lines.length) { const prev = M.lines[M.lines.length - 1]; feedFloor(prev._raw || prev.text, prev.t, prev.para); }
+  M.lines.push({ t, text, para: p.id }); p.lines.push(M.lines.length - 1); UI.dirty.add(p.id);
+}
+function replaceLine(idx, raw) {
+  const ln = M.lines[idx]; const sp = SPEAKER_RE.exec(raw.replace(/^>>\s*/, ""));
+  ln.text = sp && M.paras[ln.para].lines[0] === idx ? sp[2] : raw.replace(/^>>\s*/, "").trim();
+  UI.dirty.add(ln.para);
+}
+function ingestWindow(t, N) {
+  N = N.map(s => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!N.length) return;
+  const L = M.lines.length, raw = i => M.lines[i]._raw, grows = (a, b) => b.startsWith(a) || a.startsWith(b);
+  let start = -1;
+  for (let i = Math.min(L, 4); i >= 1; i--) {
+    let ok = true;
+    for (let j = 0; j < Math.min(i, N.length); j++) { const idx = L - i + j; if (idx === L - 1 ? !grows(raw(idx), N[j]) : raw(idx) !== N[j]) { ok = false; break; } }
+    if (ok) { start = L - i; break; }
+  }
+  if (start < 0) start = L;
+  for (let j = 0; j < N.length; j++) {
+    const idx = start + j;
+    if (idx < M.lines.length) { if (N[j].length > raw(idx).length) { M.lines[idx]._raw = N[j]; replaceLine(idx, N[j]); } }
+    else { appendLine(t, N[j]); M.lines[M.lines.length - 1]._raw = N[j]; }
+  }
+}
+function parseVtt(txt) {
+  const cues = [];
+  for (const block of txt.replace(/\r/g, "").split(/\n\n+/)) {
+    const ls = block.split("\n"); const k = ls.findIndex(l => l.includes("-->")); if (k < 0) continue;
+    const m = /(\d+):(\d\d):(\d\d)\.(\d+)/.exec(ls[k]); if (!m) continue;
+    cues.push({ t: +m[1] * 3600 + +m[2] * 60 + +m[3] + +("0." + m[4]), lines: ls.slice(k + 1) });
+  }
+  return cues;
+}
+
+/* ───────── Floor state: what is pending, roll calls, results ───────── */
+const FS = { buf: "", base: 0, done: {}, item: "", q: "", state: "", roll: null, result: null, tally: "", history: [], final: null, lastHist: null };
+const WORDNUM = { zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100 };
+function toNum(w) { w = w.trim(); if (/^\d[\d ]*$/.test(w)) return +w.replace(/ /g, ""); let n = 0; for (const p of w.toLowerCase().split(/[- ]/)) { if (!(p in WORDNUM)) return null; n += WORDNUM[p]; } return n; }
+const titleWord = w => w.replace(/(^|\.)([a-z])/g, (_, d, c) => d + c.toUpperCase()).replace(/^(Mc|O['’])([a-z])/, (_, a, c) => a + c.toUpperCase());
+const tidy = s => smartCase(s.replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, ""))
+  .replace(/\b(jr|sr)\.?,? of\b/gi, (_, x) => x[0].toUpperCase() + x.slice(1).toLowerCase() + "., of")
+  .replace(/(nomination of |judiciary, )((?:[A-Za-z][A-Za-z.'’-]*,? ){0,4}[A-Za-z][A-Za-z.'’-]*)(?=,? of (?:the )?[A-Z])/gi, (_, a, n) => a + n.split(" ").map(titleWord).join(" "))
+  .replace(/\b(united states|district judge|circuit judge|court of appeals)\b/gi, m => m.replace(/\b(?!of\b)[a-z]/g, c => c.toUpperCase()))
+  .replace(/\b(northern|southern|eastern|western|middle|central) district\b/gi, m => m.replace(/\b[a-z]/g, c => c.toUpperCase()))
+  .replace(/\bdistrict of (?=[A-Z])/g, "District of ")
+  .replace(/\b([A-Z])\.(?=[A-Z][a-z])/g, "$1. ");
+const lc1 = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const DETECT = [
+  ["report", /THE (?:LEGISLATIVE |ASSISTANT LEGISLATIVE )?CLERK: ((?:NOMINATION|CALENDAR NO|A BILL|AN ACT|S\. ?\d|H\.R\. ?\d|S\. ?RES|S\. ?J\. ?RES|SENATE RESOLUTION|SENATE JOINT RESOLUTION|A RESOLUTION|A JOINT RESOLUTION|AMENDMENT|THE SENATOR FROM|MOTION TO|MESSAGE FROM)(?:[^.]|(?<=\b[A-Z]|\bJR|\bSR|\bNO|\bNOS|\bDR|\bST|\bU\.S)\.){3,300}(?<!\b[A-Z]|\bJR|\bSR|\bNO|\bNOS|\bDR|\bST|\bU\.S)\.)/g],
+  ["clotureRead", /TO BRING TO A CLOSE (?:THE )?DEBATE ON (.{5,260}?),? SIGNED/g],
+  ["resume", /(?<!IF |WHEN )(?:RESUME|PROCEED TO THE) CONSIDERATION OF (?!THE FOLLOWING)(.{5,220}?)(?:,| WHICH| AND THE| POST-?CLOTURE|\.)/g],
+  ["sense", /IS IT THE SENSE OF THE SENATE THAT (?:THE )?DEBATE ON (.{5,260}?) SHALL BE BROUGHT TO A CLOSE/g],
+  ["question", /THE QUESTION (?:IS|OCCURS) ON (.{5,240}?)[.?]/g],
+  ["consent", /WILL THE SENATE ADVISE AND CONSENT TO (?:THE )?(.{3,220}?)\?/g],
+  ["morning", /PERIOD OF MORNING BUSINESS/g],
+  ["adjourn", /THE SENATE STANDS (ADJOURNED|IN RECESS)/g],
+  ["rescind", /(?:ORDER FOR THE )?QUORUM CALL BE RESCINDED|QUORUM BE DISPENSED WITH/g],
+  ["callroll", /THE CLERK WILL CALL THE ROLL/g],
+  ["cast", /\b(MR|MRS|MS)\.? ([A-Z][A-Z’'-]+(?: [A-Z][A-Z’'-]+)?)(?: OF ([A-Z]+(?: [A-Z]+)?))?(?:,| VOTES?| VOTED| CHANGES? (?:HIS |HER )?VOTE TO)? (AYE|NO|YEA|NAY)\b/g],
+  ["list", /(?:SENATORS|THE FOLLOWING SENATORS) (?:VOTING|VOTED|WHO VOTED) IN THE (AFFIRMATIVE|NEGATIVE)\s*(?:--|—|:|ARE|WERE)?\s*([^.]{2,1600}?)(?:\.|(?=\s*(?:SENATORS|THE FOLLOWING SENATORS) (?:VOTING|VOTED)))/g],
+  ["absent", /\((MR|MRS|MS)\.? ([A-Z’'-]+(?: [A-Z’'-]+)?)\),? (?:IS|ARE) NECESSARILY ABSENT/g],
+  ["tally", /THE YEAS ARE\s*#?\s*(\d[\d ]{0,3}|[A-Z]+(?:[- ][A-Z]+)?)[,.]?\s*(?:AND )?THE NAYS(?: ARE| A| R)?\s*#?\s*(\d[\d ]{0,3}|[A-Z]+(?:-[A-Z]+)?)\b/g],
+  ["outcome", /(?<!IF |WHEN |THAT |UNTIL )(?:THE (NOMINATION|BILL|JOINT RESOLUTION|CONCURRENT RESOLUTION|RESOLUTION|CONFERENCE REPORT|AMENDMENT|MOTION TO PROCEED|MOTION TO TABLE|MOTION TO INVOKE CLOTURE|CLOTURE MOTION|MOTION)(?:,? AS AMENDED,?)? (?:IS|WAS) (NOT )?(CONFIRMED|PASSED|AGREED TO|ADOPTED|REJECTED|TABLED)|CLOTURE (?:IS|WAS) (NOT )?INVOKED)/g]
+];
+let liveTimer = 0;
+function feedFloor(raw, t, pid) {
+  X.pid = pid;
+  FS.buf += " " + raw.replace(/^>>\s*/, "").replace(/\s+/g, " ").toUpperCase();
+  const events = [];
+  for (const [type, re] of DETECT) {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(FS.buf))) { const pos = FS.base + m.index; if (pos >= (FS.done[type] || 0)) { events.push({ type, m, pos }); FS.done[type] = pos + m[0].length; } }
+  }
+  events.sort((a, b) => a.pos - b.pos).forEach(e => { onFloorEvent(e.type, e.m, t); featureAfter(e.type, e.m, t); });
+  if (events.length && F.loadedInitial) { clearTimeout(liveTimer); liveTimer = setTimeout(refreshLive, 1200); }
+  if (FS.roll && t - FS.roll.lastT > 900) endRoll();
+  if (FS.buf.length > 900) { const cut = FS.buf.length - 700; FS.buf = FS.buf.slice(cut); FS.base += cut; }
+  if (F.loadedInitial) renderBanner();
+}
+// Caption names are often garbled ("KAREN" for KAINE, "SUBM IT" for SCHMITT). Recover them with a bigram match,
+// narrowed by the clerk's alphabetical order in a recap and by the party most of that list belongs to.
+function bigrams(x) { x = strip(x).replace(/[^a-z]/g, ""); const b = []; for (let i = 0; i < x.length - 1; i++) b.push(x.slice(i, i + 2)); return b; }
+function dice(a, b) { const A = bigrams(a), B = bigrams(b); if (!A.length || !B.length) return 0; let n = 0; const pool = B.slice(); for (const g of A) { const i = pool.indexOf(g); if (i >= 0) { n++; pool.splice(i, 1); } } return 2 * n / (A.length + B.length); }
+function fuzzySenator(tok, cands) {
+  const scored = cands.filter(s => SEN_BY_LAST[strip(s.last)].length === 1).map(s => [s, dice(tok, s.last)]).sort((a, b) => b[1] - a[1]);
+  if (!scored.length) return null;
+  const [best, sc] = scored[0], second = scored[1] ? scored[1][1] : 0;
+  if (scored.length === 1 && (sc >= 0.15 || strip(tok)[0] === strip(best.last)[0])) return best;
+  return sc >= 0.34 && sc - second >= 0.08 ? best : null;
+}
+function resolveRecap(raw) {
+  const toks = raw.split(/,\s*|\s+AND\s+|\s*--\s*/).map(t => t.replace(/^AND\s+/, "").trim()).filter(Boolean);
+  const res = toks.map(tok => {
+    const of = /^(.+?) OF (.+)$/.exec(tok);
+    if (of) return senatorFromLabel(`MR. ${of[1]} OF ${of[2]}`);
+    const l = SEN_BY_LAST[strip(tok)]; if (l && l.length === 1) return l[0];
+    const w = SEN_BY_LAST[strip(tok.split(" ").pop())]; return w && w.length === 1 && tok.split(" ").length <= 2 && tok.length < 14 ? w[0] : null;
+  });
+  const parties = {}; res.forEach(s => s && (parties[s.p] = (parties[s.p] || 0) + 1));
+  const major = Object.entries(parties).sort((a, b) => b[1] - a[1])[0];
+  const used = new Set(res.filter(Boolean).map(s => s.id));
+  res.forEach((s, i) => {
+    if (s || !/[A-Z]{3}/.test(toks[i])) return;
+    const prev = res.slice(0, i).reverse().find(Boolean), next = res.slice(i + 1).find(Boolean);
+    let cands = SEN.filter(x => !used.has(x.id) && (!prev || strip(x.last) > strip(prev.last)) && (!next || strip(x.last) < strip(next.last)));
+    if (major && major[1] >= 3) { const same = cands.filter(x => x.p === major[0]); if (same.length) cands = same; }
+    const f = fuzzySenator(toks[i], cands); if (f) { res[i] = f; used.add(f.id); }
+  });
+  return res.filter(Boolean);
+}
+
+function onFloorEvent(type, m, t) {
+  const live = F.loadedInitial;
+  const setItem = txt => { const x = tidy(txt); if (x && x !== FS.item) { FS.item = x; FS.result = null; } };
+  switch (type) {
+    case "report": if (!/^CLOTURE MOTION/.test(m[1]) && m[1].length > 40) setItem(m[1]); if (!FS.roll) FS.state = "Debate"; break;
+    case "clotureRead": FS.q = "Cloture motion filed on " + lc1(tidy(m[1])); break;
+    case "resume": setItem(m[1]); FS.state = "Debate"; break;
+    case "sense": FS.q = "Cloture on " + lc1(tidy(m[1])); FS.result = null; if (/^THE NOMINATION OF|^(?:THE )?MOTION TO PROCEED|^[SH]\.|^THE (?:BILL|JOINT RESOLUTION|RESOLUTION)/.test(m[1]) || !FS.item) setItem(m[1].replace(/^THE /, "")); break;
+    case "question": FS.q = "The question is on " + lc1(tidy(m[1])); FS.result = null; break;
+    case "consent": {
+      const nm = m[1].replace(/ NOMINATIONS?$/, "");
+      const name = nm.split(" ").length <= 3 ? nm.toLowerCase().split(" ").map(titleWord).join(" ") : lc1(tidy(nm));
+      FS.q = `Confirmation: will the Senate advise and consent to the ${name} nomination?`; FS.result = null; break;
+    }
+    case "morning": FS.state = "Morning business"; break;
+    case "adjourn": FS.state = m[1] === "ADJOURNED" ? "Adjourned" : "In recess"; endRoll(); break;
+    case "rescind": if (FS.state === "Quorum call") FS.state = "Debate"; break;
+    case "callroll": {
+      const back = FS.buf.slice(Math.max(0, m.index - 420), m.index);
+      const qi = Math.max(back.lastIndexOf("ABSENCE OF A QUORUM"), back.lastIndexOf("QUORUM CALL"));
+      const vi = Math.max(back.lastIndexOf("YEAS AND NAYS"), back.lastIndexOf("THE QUESTION IS"), back.lastIndexOf("SUFFICIENT SECOND"), back.lastIndexOf("BROUGHT TO A CLOSE"), back.lastIndexOf("THE QUESTION OCCURS"));
+      if (qi > vi) FS.state = "Quorum call";
+      else { if (FS.roll) endRoll(); FS.state = "Roll call vote"; FS.result = null; FS.roll = { votes: new Map(), nv: new Set(), started: t, lastT: t, q: FS.q, last: "" }; }
+      break;
+    }
+    case "cast": if (FS.roll) {
+      let s = senatorFromLabel(`${m[1]}. ${m[2]}${m[3] ? " OF " + m[3] : ""}`);
+      if (!s && !m[3] && !/^(PRESIDENT|CHAIRMAN|LEADER|SPEAKER)$/.test(m[2])) { const f = fuzzySenator(m[2], SEN); if (f && dice(m[2], f.last) >= 0.5) s = f; }
+      if (!s) break;
+      const yes = m[4] === "AYE" || m[4] === "YEA";
+      FS.roll.votes.set(s.id, yes); FS.roll.nv.delete(s.id); FS.roll.lastT = t;
+      FS.roll.last = `${m[1] === "MR" ? "Mr." : m[1] === "MRS" ? "Mrs." : "Ms."} ${s.last}, ${yes ? "aye" : "no"}`;
+    } break;
+    case "list": {
+      if (!FS.roll) { FS.state = "Roll call vote"; FS.result = null; FS.roll = { votes: new Map(), nv: new Set(), started: t, lastT: t, q: FS.q, last: "" }; }
+      const yes = m[1] === "AFFIRMATIVE";
+      for (const sen of resolveRecap(m[2])) { FS.roll.votes.set(sen.id, yes); FS.roll.nv.delete(sen.id); }
+      FS.roll.lastT = t; FS.roll.last = `Clerk's recap: ${yes ? "affirmative" : "negative"}`;
+      break;
+    }
+    case "absent": if (FS.roll) { const s = senatorFromLabel(`${m[1]}. ${m[2]}`); if (s && !FS.roll.votes.has(s.id)) FS.roll.nv.add(s.id); } break;
+    case "tally": { let y = toNum(m[1]), n = toNum(m[2]); if (y == null || n == null || y + n > 101) { y = n = null; } FS.tally = y != null ? `${y}–${n}` : ""; endRoll();
+      if (y != null && n != null) { FS.final = { y, n, neg: false, at: live ? Date.now() : 0 }; if (FS.lastHist) FS.lastHist.tally = `${y}–${n}`; if (live) setTimeout(renderBanner, 20500); } break; }
+    default: onFeatureEvent(type, m, t); break;
+    case "outcome": {
+      const neg = !!(m[2] || m[4]), what = m[1] || "CLOTURE", verb = m[3] || "INVOKED";
+      const label = /CLOTURE/.test(what) ? (neg ? "Cloture not invoked" : "Cloture invoked") : (neg ? "Not " + verb.toLowerCase() : verb.toLowerCase());
+      FS.result = { label: label[0].toUpperCase() + label.slice(1), neg: neg || verb === "REJECTED", tally: FS.tally };
+      FS.tally = ""; endRoll(); FS.q = "";
+      if (FS.final) FS.final.neg = FS.result.neg;
+      if (FS.lastHist && t - FS.lastHist.t < 7200) FS.lastHist.result = FS.result.label;
+      if (live) celebrate(FS.result);
+      break;
+    }
+  }
+}
+function endRoll() {
+  if (FS.roll && FS.roll.votes.size) { FS.lastHist = { q: FS.roll.q || FS.q || "Roll call vote", t: FS.roll.started, votes: FS.roll.votes, nv: FS.roll.nv }; FS.history.push(FS.lastHist); }
+  FS.roll = null; if (FS.state === "Roll call vote") FS.state = "Debate";
+}
+function renderBanner() {
+  const b = $("banner");
+  const ucItem = !FS.item && EXEC.uc.length && EXEC.date === (day && day.label) ? "Under today's consent agreement: " + EXEC.uc.map(u => u.head.replace(/\s*\(PN[\d-]+\)/, "")).join("; ") : "";
+  $("bnItem").textContent = FS.item || ucItem || (FS.state === "Morning business" ? "Morning business" : "Awaiting the next item of business");
+  $("bnQ").textContent = FS.result ? `${FS.result.label}${FS.result.tally ? ", " + FS.result.tally : ""}` : FS.q;
+  $("bnState").textContent = FS.state || "In session";
+  $("bnState").className = "state" + (FS.state === "Roll call vote" ? " vote" : "");
+  b.classList.toggle("done", !!FS.result && !FS.result.neg); b.classList.toggle("fail", !!FS.result && FS.result.neg);
+  const rc = $("rc");
+  if (FS.roll) {
+    let y = 0, n = 0; FS.roll.votes.forEach(v => v ? y++ : n++);
+    rc.hidden = false; rc.className = "rc"; $("rcL").textContent = "ROLL CALL"; $("rcDots").hidden = false;
+    $("rcY").textContent = y; $("rcN").textContent = n; $("rcNV").textContent = FS.roll.nv.size ? ` · ${FS.roll.nv.size} NV` : "";
+    rc.title = (FS.roll.q || FS.q || "Roll call vote") + (FS.roll.last ? ` · last: ${FS.roll.last}` : "") + " · counted from the captions";
+  } else if (FS.final && Date.now() - FS.final.at < 20000) {
+    rc.hidden = false; rc.className = "rc final" + (FS.final.neg ? " neg" : ""); $("rcL").textContent = "FINAL"; $("rcDots").hidden = true;
+    $("rcY").textContent = FS.final.y; $("rcN").textContent = FS.final.n; $("rcNV").textContent = ""; rc.title = "Official tally announced by the chair";
+  } else rc.hidden = true;
+}
+function celebrate(r) {
+  const b = $("banner"); b.classList.remove("flash"); void b.offsetWidth; if (!r.neg) b.classList.add("flash");
+  b.querySelectorAll(".stamp").forEach(x => x.remove());
+  const st = document.createElement("div"); st.className = "stamp in" + (r.neg ? " fail" : "");
+  st.innerHTML = `[ ${esc(r.label)}${r.tally ? `<small>${esc(r.tally)}</small>` : ""} ]`;
+  b.appendChild(st);
+  setTimeout(() => { st.classList.replace("in", "out"); setTimeout(() => st.remove(), 900); }, 7000);
+}
+
+/* ───────── Rendering ───────── */
+const txEl = $("tx"), scrollEl = $("txScroll");
+const UI = { paused: false, pausedAt: 0, renderedParas: 0, dirty: new Set(), follow: true, caps: store.get("sfl:caps", false), notes: store.get("sfl:notes", true), query: "", marks: [], cur: -1, pauseLinesAt: 0 };
+$("capsToggle").checked = UI.caps; $("notesToggle").checked = UI.notes;
+let streamStartMs = null, day = null;
+function paraText(p) { return p.lines.map(i => M.lines[i].text).join(" ").replace(/\s+/g, " ").trim(); }
+function chunks(p) {
+  const raw = (p.who ? p.who + ": " : "") + paraText(p), out = [];
+  let last = 0, who = "", m; LABEL_G.lastIndex = 0;
+  while ((m = LABEL_G.exec(raw))) { const before = raw.slice(last, m.index).trim(); if (who || before) out.push({ who, text: before }); who = m[1]; last = LABEL_G.lastIndex; }
+  out.push({ who, text: raw.slice(last).trim() });
+  return out.filter(c => c.who || /[A-Za-z0-9]/.test(c.text)).map(c => ({ who: UI.caps ? c.who : smartCase(c.who), text: UI.caps ? c.text : smartCase(c.text), rawWho: c.who }));
+}
+function timeLabel(p) { return streamStartMs ? fmtClock(streamStartMs + p.t * 1000) : fmtElapsed(p.t); }
+function highlight(html) {
+  if (!UI.query) return html;
+  const re = new RegExp("(" + UI.query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+  return html.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part.replace(re, "<mark>$1</mark>")).join("");
+}
+const SPOKE = new Map();
+function speakerCell(c, pid) {
+  if (!c.rawWho) return { ph: "", who: "" };
+  const isChair = /presiding officer|chair|vice president|president pro tempore/i.test(c.rawWho);
+  const isClerk = /clerk/i.test(c.rawWho);
+  const s = !isChair && !isClerk ? senatorFromLabel(c.rawWho) : null;
+  let ph = "";
+  if (s && pid != null) { if (!SPOKE.has(s.id)) SPOKE.set(s.id, new Set()); SPOKE.get(s.id).add(pid); noteMention("s:" + s.id, pid); }
+  if (s && s.photo) ph = `<img class="portrait" src="${s.photo}" alt="${esc("Sen. " + senName(s))}" data-sen="${s.id}" loading="lazy">`;
+  else if (isChair) ph = `<span class="seal" title="Presiding Officer">The<br>Chair</span>`;
+  else if (isClerk) ph = `<span class="seal" title="Clerk">Clerk</span>`;
+  const label = s ? `${UI.caps ? c.who : (/^mrs/i.test(c.rawWho) ? "Mrs." : /^ms/i.test(c.rawWho) ? "Ms." : "Mr.") + " " + s.last} <span class="aff">(${esc(senAff(s))})</span>` : esc(c.who);
+  return { ph, who: `<span class="who${s && isWatched("s:" + s.id) ? " watched" : ""}"${s ? ` data-sen="${s.id}"` : ""}>${label}</span>` };
+}
+function renderPara(p) {
+  CUR_PID = p.id;
+  let el = txEl.querySelector(`[data-p="${p.id}"]`);
+  if (!el) { el = document.createElement("div"); el.className = "pgroup"; el.dataset.p = p.id; txEl.appendChild(el); }
+  const cs = chunks(p); el.hidden = !cs.length;
+  const tt = streamStartMs ? "Eastern Time (estimated from the stream clock)" : "Time since the stream started";
+  el.innerHTML = cs.map((c, i) => {
+    const isStatic = /^(quorum call|the clerk)$/i.test(c.rawWho) && c.text.length < 60;
+    const isChair = /presiding officer|chair|vice president|president pro tempore|clerk/i.test(c.rawWho);
+    const sp = speakerCell(c, p.id);
+    return `<div class="para${isStatic ? " static" : ""}${c.rawWho ? " spk" : " cont"}"><time title="${tt} · click to play the video from here" data-seek="${p.t}">${i ? "" : timeLabel(p)}</time><span class="ph">${sp.ph}</span><div class="body">${sp.who}${highlight(annotate(c.text, isChair, true))}</div></div>`;
+  }).join("");
+  CUR_PID = null;
+}
+function flush(force) {
+  if (UI.paused && !force) { updateStrip(); return; }
+  if (!UI.dirty.size) return;
+  const ids = [...UI.dirty].sort((a, b) => a - b); UI.dirty.clear();
+  const wasFollow = UI.follow;
+  for (const id of ids) renderPara(M.paras[id]);
+  UI.renderedParas = M.paras.length;
+  $("txEmpty").hidden = M.paras.length > 0;
+  if (UI.query) refreshFind(false);
+  if (wasFollow) scrollEl.scrollTop = scrollEl.scrollHeight;
+  updateMeta(); renderMentioned();
+}
+function rerenderAll() { MENTIONED.clear(); M.paras.forEach(p => UI.dirty.add(p.id)); flush(true); }
+function updateMeta() {
+  const words = M.lines.reduce((a, l) => a + (l.text ? l.text.split(" ").length : 0), 0);
+  $("txMeta").textContent = M.lines.length ? `${words.toLocaleString()} words${streamStartMs ? " · times ET, approx." : ""}` : "";
+}
+
+scrollEl.addEventListener("scroll", () => {
+  const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 60;
+  UI.follow = atBottom && !UI.paused; $("jump").hidden = atBottom || UI.paused; saveBookmarkSoon();
+}, { passive: true });
+function catchUp() { if (UI.paused) resume(false); UI.follow = true; scrollEl.scrollTop = scrollEl.scrollHeight; $("jump").hidden = true; }
+$("jumpBtn").onclick = catchUp; $("catchBtn").onclick = catchUp;
+
+function pause() {
+  UI.paused = true; UI.follow = false; UI.pausedAt = Date.now(); UI.pauseLinesAt = M.lines.length; M.breakNext = true;
+  flush(true);
+  $("pauseBtn").querySelector("span").textContent = "Resume";
+  $("pauseBtn").querySelector("svg").innerHTML = '<path d="M4 2.5v11l9-5.5z"/>';
+  $("jump").hidden = true; updateStrip(); saveBookmark();
+}
+function resume(scrollToGap = true) {
+  const firstNew = UI.renderedParas, hadNew = M.paras.length > firstNew;
+  UI.paused = false;
+  $("pauseBtn").querySelector("span").textContent = "Pause";
+  $("pauseBtn").querySelector("svg").innerHTML = '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
+  if (hadNew) { const div = document.createElement("div"); div.className = "divider"; div.textContent = `While paused · ${fmtClock(UI.pausedAt)} to ${fmtClock(Date.now())}`; txEl.appendChild(div); }
+  UI.follow = !hadNew || !scrollToGap; flush(true);
+  if (hadNew && scrollToGap) { const el = txEl.querySelector(`[data-p="${firstNew}"]`); if (el) el.previousElementSibling.scrollIntoView({ block: "start" }); }
+  updateStrip();
+}
+$("pauseBtn").onclick = () => UI.paused ? resume() : pause();
+let txSize = store.get("sfl:tx", 16);
+const applySize = () => { document.documentElement.style.setProperty("--tx", txSize + "px"); store.set("sfl:tx", txSize); };
+$("txSmaller").onclick = () => { txSize = Math.max(13, txSize - 1); applySize(); };
+$("txBigger").onclick = () => { txSize = Math.min(21, txSize + 1); applySize(); };
+applySize();
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.key === " ") { e.preventDefault(); UI.paused ? resume() : pause(); }
+  else if (e.key === "End") { e.preventDefault(); catchUp(); }
+  else if (e.key === "/") { e.preventDefault(); $("findInput").focus(); }
+  else if (e.key === "Escape") hideTip(true);
+});
+
+const stripEl = $("strip"); let loadingNote = "", errorNote = "";
+function updateStrip() {
+  const parts = [];
+  if (errorNote) parts.push(errorNote);
+  if (loadingNote) parts.push(loadingNote);
+  if (UI.paused) { const n = M.lines.length - UI.pauseLinesAt; parts.push(`<b>Paused at ${fmtClock(UI.pausedAt)}.</b> ${n ? `${n} new caption line${n === 1 ? "" : "s"} waiting.` : "Still collecting in the background."} <button class="btn small" onclick="resume()">Resume from here</button> <button class="btn small" onclick="catchUp()">Skip to live</button>`); }
+  stripEl.hidden = !parts.length; stripEl.innerHTML = parts.join(" &nbsp;·&nbsp; ");
+}
+
+let bmTimer = 0;
+function saveBookmarkSoon() { clearTimeout(bmTimer); bmTimer = setTimeout(saveBookmark, 800); }
+function saveBookmark() {
+  if (!day || !M.paras.length) return;
+  const top = scrollEl.getBoundingClientRect().top + 8; let id = null;
+  for (const el of txEl.querySelectorAll(".pgroup")) if (el.getBoundingClientRect().bottom > top) { id = +el.dataset.p; break; }
+  const bottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 60;
+  if (id != null && !bottom) store.set("sfl:bm:" + day.fname, { t: M.paras[id].t, at: Date.now() });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveBookmark(); });
+window.addEventListener("pagehide", saveBookmark);
+function offerBookmark() {
+  const bm = store.get("sfl:bm:" + day.fname, null); if (!bm) return;
+  const b = $("bookmarkBtn"); b.hidden = false;
+  b.onclick = () => { const p = M.paras.find(p => p.t >= bm.t - 1); if (!p) return; if (UI.paused) resume(false); UI.follow = false; const el = txEl.querySelector(`[data-p="${p.id}"]`); el && el.scrollIntoView({ block: "start" }); b.hidden = true; };
+}
+
+function refreshFind(jump) {
+  txEl.querySelectorAll("mark.cur").forEach(m => m.classList.remove("cur"));
+  UI.marks = [...txEl.querySelectorAll("mark")];
+  $("findCount").textContent = UI.query ? (UI.marks.length ? `${Math.max(UI.cur, 0) + 1}/${UI.marks.length}` : "0") : "";
+  if (jump && UI.marks.length) { UI.cur %= UI.marks.length; const m = UI.marks[UI.cur]; m.classList.add("cur"); UI.follow = false; m.scrollIntoView({ block: "center" }); $("findCount").textContent = `${UI.cur + 1}/${UI.marks.length}`; }
+}
+let findTimer = 0;
+$("findInput").addEventListener("input", e => { clearTimeout(findTimer); findTimer = setTimeout(() => { UI.query = e.target.value.trim(); UI.cur = 0; rerenderAll(); refreshFind(!!UI.query); }, 200); });
+$("findInput").addEventListener("keydown", e => { if (e.key === "Enter" && UI.marks.length) { UI.cur = (UI.cur + (e.shiftKey ? UI.marks.length - 1 : 1)) % UI.marks.length; refreshFind(true); } });
+$("notesToggle").onchange = e => { UI.notes = e.target.checked; store.set("sfl:notes", UI.notes); $("key").style.visibility = UI.notes ? "" : "hidden"; hideTip(true); rerenderAll(); renderFloor(); };
+$("key").style.visibility = UI.notes ? "" : "hidden";
+$("capsToggle").onchange = e => { UI.caps = e.target.checked; store.set("sfl:caps", UI.caps); rerenderAll(); };
+$("saveBtn").onclick = () => {
+  const out = [`Senate floor closed captions, ${day.label}`, `Source: Senate Recording Studio floor stream (${day.fname}). Unofficial; captions are not the Congressional Record.`, ""];
+  for (const p of M.paras) chunks(p).forEach((c, i) => out.push(`${i ? "" : "[" + timeLabel(p) + "] "}${c.who ? c.who + ": " : ""}${c.text}`, ""));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.join("\n")], { type: "text/plain" }));
+  a.download = `senate-floor-${day.fname}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+function setStatus(kind, text) { $("status").className = "status " + kind; $("statusText").textContent = text; }
+
+/* ───────── Reference desk tabs ───────── */
+const TABS = [["state", "Floor State", "Live"], ["log", "Floor Log", "Live"], ["votes", "Votes", "Live"], ["summary", "Summary", "Live"], ["watch", "Watchlist", "Live"], ["exec", "Executive Calendar", "Calendars"], ["cob", "Calendar of Business", "Calendars"], ["bills", "Bills", "Reference"], ["senators", "Senators", "Reference"], ["record", "Record", "Reference"], ["rules", "Standing Rules", "Reference"], ["gloss", "Glossary", "Reference"], ["prec", "Precedents", "Reference"]];
+const rendered = {};
+let panelTab = store.get("sfl:tab", "state"); if (!TABS.some(t => t[0] === panelTab)) panelTab = "log";
+function tabButtons(host, withTx) {
+  const btn = ([k, l]) => `<button role="tab" data-tab="${k}">${l}${k === "log" ? ' <span class="badge" data-badge></span>' : ""}</button>`;
+  if (withTx) host.innerHTML = [["tx", "Transcript"]].concat(TABS).map(btn).join("");
+  else host.innerHTML = ["Live", "Calendars", "Reference"].map(g => `<div class="tabgroup"><span class="tglabel">${g}</span>${TABS.filter(t => t[2] === g).map(btn).join("")}</div>`).join("");
+  host.addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; b.dataset.tab === "tx" ? setView("tx") : openTab(b.dataset.tab); });
+}
+tabButtons($("tabs"), false); tabButtons($("mtabs"), true);
+const MOBILE = document.documentElement.hasAttribute("data-mobile");
+const isPhone = () => MOBILE || matchMedia("(max-width: 900px)").matches;
+function syncTabs() {
+  const view = $("panes").dataset.view;
+  document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.setAttribute("aria-selected", b.closest("#mtabs") ? String(b.dataset.tab === (view === "tx" ? "tx" : panelTab)) : String(b.dataset.tab === panelTab)));
+  document.querySelectorAll(".tabpane").forEach(p => p.hidden = p.dataset.pane !== panelTab);
+  const mb = document.querySelector("[data-more]"); if (mb) mb.setAttribute("aria-selected", String(view !== "tx" && !["state", "votes", "log"].includes(panelTab)));
+}
+function setView(v) { $("panes").dataset.view = v; syncTabs(); if (v === "tx" && UI.follow) scrollEl.scrollTop = scrollEl.scrollHeight; }
+function openTab(tab, targetId) {
+  panelTab = tab; store.set("sfl:tab", tab);
+  if ((!rendered[tab] || ["senators", "state", "votes", "summary", "watch"].includes(tab)) && RENDER[tab]) { RENDER[tab](); rendered[tab] = true; }
+  if (isPhone()) $("panes").dataset.view = "desk";
+  syncTabs();
+  if (tab === "log") { floorUnseen = 0; document.querySelectorAll("[data-badge]").forEach(b => b.textContent = ""); }
+  if (targetId) {
+    const el = document.getElementById(targetId);
+    if (el) {
+      const det = el.closest("details"); if (det) det.open = true;
+      el.querySelectorAll("details").forEach(d => d.open = true);
+      el.hidden = false; el.scrollIntoView({ block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    }
+  } else $("deskScroll").scrollTop = 0;
+}
+function filterList(list, q, sel = ".entry") {
+  q = q.trim().toLowerCase();
+  list.querySelectorAll(sel).forEach(el => el.hidden = q && !el.textContent.toLowerCase().includes(q));
+}
+
+/* Executive Calendar */
+function nomUrl(pn) { const m = /PN(\d+)(?:-(\d+))?/.exec(pn); return m ? `https://www.congress.gov/nomination/${ordinal(day ? day.congress : 119)}-congress/${m[1]}${m[2] ? "/" + m[2] : ""}` : "https://www.congress.gov"; }
+const FLOOR_CALS = new Set(), FLOOR_ORDERS = new Set();
+function renderExec() {
+  const el = document.querySelector('[data-pane="exec"]');
+  const groups = {}; EXEC.nominations.forEach(n => (groups[n.agency || "Other"] ||= []).push(n));
+  const fresh = EXEC.nominations.filter(n => n.new).length;
+  el.innerHTML = `<h2>Executive Calendar</h2><p class="sub">${esc(EXEC.date)} · Issue No. ${esc(EXEC.issue)} · <a href="https://www.senate.gov/legislative/LIS/executive_calendar/xcalv.pdf" target="_blank" rel="noopener">official PDF</a>${staleNote(EXEC.date)}</p>
+  <h3>Unanimous consent agreements</h3>${EXEC.uc.map(u => `<div class="uc"><b>${annotate(u.head, false, false, true)}</b>${u.text.split("\n").map(t => `<p>${annotate(t, false, false, true)}</p>`).join("")}</div>`).join("") || '<p class="small">None.</p>'}
+  <h3>Resolutions</h3><ul class="list">${EXEC.resolutions.map(r => `<li class="entry"><div class="row"><span class="calno">${r.cal}</span><span class="pa bill" data-b="${billKey("S. Res.", r.num.replace(/\D/g, ""))}">${esc(r.num)}</span></div><div>${annotate(r.text, false)}</div><div class="small">${esc(r.rep)}</div></li>`).join("")}</ul>
+  <h3>Nominations · ${EXEC.nominations.length}</h3>
+  <div class="tools"><input type="search" id="execQ" placeholder="Search nominee, office, committee, Cal. No."><label class="toggle"><input type="checkbox" id="execNew"> New reports (${fresh})</label><button class="btn small" id="execOpen">Expand all</button></div>
+  <div id="execList">${Object.entries(groups).map(([g, ns]) => `<details class="agency"><summary>${esc(g)} <span class="small">(${ns.length})</span></summary><ul class="list">${ns.map(n => `
+    <li class="entry${n.new ? " is-new" : ""}" id="nom-${n.cal}"><div class="row"><span class="calno">${n.cal}</span><a class="small" href="${nomUrl(n.pn)}" target="_blank" rel="noopener">${esc(n.pn)}</a>${n.new ? '<span class="tag red">New report</span>' : ""}${FLOOR_CALS.has(n.cal) ? '<span class="tag navy">On the floor today</span>' : ""}</div>
+    <div>${esc(n.text)}</div><div class="small">${n.date ? `${esc(n.date)} · ${esc(n.by)}, Committee on ${esc(n.committee)} · ${esc(n.note)}` : esc(n.rep)}</div></li>`).join("")}</ul></details>`).join("")}</div>
+  <h3>Placed on the Secretary's desk · ${EXEC.desk.length}</h3><details class="agency"><summary>Routine military and career nominations</summary><ul class="list">${EXEC.desk.map(d => `<li class="entry"><div class="row"><a class="small" href="${nomUrl(d.pn)}" target="_blank" rel="noopener">${esc(d.pn)}</a><span class="small">${esc(d.agency)}</span></div><div>${esc(d.text)}</div></li>`).join("")}</ul></details>`;
+  const list = $("execList");
+  const apply = () => { const q = $("execQ").value, onlyNew = $("execNew").checked;
+    list.querySelectorAll(".entry").forEach(e => e.hidden = (onlyNew && !e.classList.contains("is-new")) || (q && !e.textContent.toLowerCase().includes(q.toLowerCase())));
+    list.querySelectorAll("details").forEach(d => { const any = [...d.querySelectorAll(".entry")].some(e => !e.hidden); d.hidden = !any; if ((q || onlyNew) && any) d.open = true; }); };
+  $("execQ").oninput = apply; $("execNew").onchange = apply;
+  $("execOpen").onclick = () => { const open = $("execOpen").textContent === "Expand all"; list.querySelectorAll("details").forEach(d => d.open = open); $("execOpen").textContent = open ? "Collapse all" : "Expand all"; };
+}
+
+/* Calendar of Business */
+function renderCob() {
+  const el = document.querySelector('[data-pane="cob"]');
+  el.innerHTML = `<h2>Calendar of Business</h2><p class="sub">${esc(COB.date)} · Senate convenes at ${esc(COB.convenes.toLowerCase())} · <a href="https://www.govinfo.gov/app/collection/ccal" target="_blank" rel="noopener">official PDF (GovInfo)</a>${staleNote(COB.date)}</p>
+  <h3>Unanimous consent agreements</h3>${COB.uc.map(u => `<div class="uc"><b>${annotate(u.head, false)}</b><p>${annotate(u.text, false)}</p></div>`).join("")}
+  <h3>General Orders · ${COB.orders.length}</h3>
+  <div class="tools"><input type="search" id="cobQ" placeholder="Search title, measure, Senator, committee"><select id="cobType" aria-label="Measure type"><option value="">All measures</option><option value="s">Senate bills</option><option value="hr">House bills</option><option value="res">Resolutions</option><option value="jres">Joint resolutions</option></select><label class="toggle"><input type="checkbox" id="cobSum"> Has summary</label></div>
+  <p class="small" id="cobCount"></p>
+  <ul class="list" id="cobList">${COB.orders.slice().reverse().map(o => { const b = BILLS[o.key]; return `
+    <li class="entry" id="ord-${o.order}" data-k="${o.key || ""}" data-sum="${b && b.sm ? 1 : 0}"><div class="row"><span class="calno">${o.order}</span><span class="pa bill" data-b="${o.key}">${esc(o.measure)}</span>${b && b.sm ? '<span class="tag">Summary</span>' : ""}${FLOOR_ORDERS.has(o.order) ? '<span class="tag navy">On the floor today</span>' : ""}</div>
+    <div>${esc(o.title)}</div><div class="small">${o.author ? esc(o.author) + " · " : ""}${esc(o.rep)}</div></li>`; }).join("")}</ul>
+  <h3>Motions for reconsideration</h3><ul class="list">${COB.reconsider.map(r => `<li class="entry"><div class="small">${esc(r.date)}</div><div>${annotate(r.text, false)}</div></li>`).join("")}</ul>`;
+  const list = $("cobList");
+  const apply = () => { const q = $("cobQ").value.toLowerCase(), t = $("cobType").value, sum = $("cobSum").checked; let n = 0;
+    list.querySelectorAll(".entry").forEach(e => { const k = e.dataset.k.replace(/\d+$/, ""); const okT = !t || (t === "res" ? /res$/.test(k) && !/jres$/.test(k) : t === "jres" ? /jres$/.test(k) : k === t);
+      e.hidden = !okT || (sum && e.dataset.sum !== "1") || (q && !e.textContent.toLowerCase().includes(q)); if (!e.hidden) n++; });
+    $("cobCount").textContent = `${n} of ${COB.orders.length} shown, newest first.`; };
+  $("cobQ").oninput = apply; $("cobType").onchange = apply; $("cobSum").onchange = apply; apply();
+}
+function staleNote(dateStr) {
+  if (!day || !dateStr) return "";
+  return dateStr === day.label ? "" : ` · <span class="tag red">Copy from ${esc(dateStr)}</span>`;
+}
+
+/* Bills (Congress.gov viewer) */
+let currentBill = null;
+function renderBills() {
+  const el = document.querySelector('[data-pane="bills"]');
+  el.innerHTML = `<h2>Bills</h2><p class="sub">Congress.gov records with CRS summaries where available. Click any measure number in the transcript, floor log or calendars.</p>
+  <div class="tools"><input type="search" id="billQ" placeholder="e.g. H.R. 1830, S. 24, S. Res. 967"><button class="btn small" id="billGo">Look up</button></div>
+  <div id="billCard"></div>
+  <h3>Mentioned on the floor today</h3><ul class="list" id="billMentioned"><li class="small">None yet.</li></ul>
+  <h3>Live lookups</h3>
+  <p class="small">${Object.keys(BILLS).length} measures from today's Calendar of Business are built in; with an API key, every lookup is refreshed live from Congress.gov and any other measure can be loaded. ${DEFAULT_KEY ? "A key is built into this copy. To use a different one, save it here (stored only in this browser)." : "Paste a free key from <a href=\"https://api.congress.gov/sign-up/\" target=\"_blank\" rel=\"noopener\">api.congress.gov/sign-up</a>; it is stored only in this browser."}</p>
+  <div class="tools"><input type="password" id="apiKey" placeholder="Congress.gov API key" autocomplete="off"><button class="btn small" id="apiSave">Save key</button><span class="small" id="apiState"></span></div>`;
+  $("apiKey").value = store.get("sfl:apikey", "");
+  $("apiState").textContent = store.get("sfl:apikey", "") ? "Using your saved key." : DEFAULT_KEY ? "Using the built-in key." : "";
+  $("apiSave").onclick = () => { store.set("sfl:apikey", $("apiKey").value.trim()); $("apiState").textContent = $("apiKey").value.trim() ? "Key saved." : "Key removed."; };
+  const go = () => { BILL_RE.lastIndex = 0; const m = BILL_RE.exec($("billQ").value); if (m) showBill(billKey(m[1], m[2])); else $("billCard").innerHTML = '<p class="small">Enter a measure such as H.R. 1830 or S. Res. 967.</p>'; };
+  $("billGo").onclick = go; $("billQ").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  if (currentBill) showBill(currentBill); renderMentioned();
+}
+function renderMentioned() {
+  const host = $("billMentioned"); if (!host) return;
+  const ks = [...MENTIONED.keys()];
+  host.innerHTML = ks.length ? ks.map(k => { const b = BILLS[k]; return `<li class="entry"><span class="pa bill" data-b="${k}">${esc(billLabel(k))}</span> <span class="small">${b ? esc(b.t.slice(0, 140)) + (b.t.length > 140 ? "…" : "") : "Not on today's calendar"}</span></li>`; }).join("") : '<li class="small">None yet.</li>';
+}
+function billCardHTML(k, b, live) {
+  const order = COB.orders.find(o => o.key === k);
+  return `<div class="bill-card"><h2>${esc(b.n || billLabel(k))}</h2><div>${esc(b.t || "")}</div>
+  <dl class="meta">${b.sp ? `<dt>Sponsor</dt><dd>${esc(b.sp)}</dd>` : ""}${b.in ? `<dt>Introduced</dt><dd>${esc(b.in)}</dd>` : ""}${b.co ? `<dt>Cosponsors</dt><dd>${b.co}</dd>` : ""}${b.pa ? `<dt>Policy area</dt><dd>${esc(b.pa)}</dd>` : ""}${b.la ? `<dt>Latest action</dt><dd>${esc(b.ld)} · ${esc(b.la)}</dd>` : ""}${order ? `<dt>Calendar</dt><dd><button class="linkbtn" data-goto-order="${order.order}">Order No. ${order.order}</button>, General Orders</dd>` : ""}</dl>
+  <div class="summary">${b.sm ? `<div class="small">CRS summary · ${esc(b.sv || "")}${b.sd ? ", " + esc(b.sd) : ""}</div><p>${esc(b.sm)}</p>` : `<p class="note">No CRS summary has been published for this measure yet.</p>`}</div>
+  <p>${watchBtn("b:" + k).replace("<button", '<button class="btn small"')} <a href="${b.u || billUrl(k, day ? day.congress : 119)}" target="_blank" rel="noopener">Open on Congress.gov</a> · <a href="${(b.u || billUrl(k, day ? day.congress : 119)) + "/text"}" target="_blank" rel="noopener">Text</a> · <a href="${(b.u || billUrl(k, day ? day.congress : 119)) + "/all-actions"}" target="_blank" rel="noopener">All actions</a>${live ? ' · <span class="small">Updated live from the Congress.gov API</span>' : ""}</p></div>`;
+}
+async function showBill(k) {
+  currentBill = k; const host = $("billCard"); if (!host) return;
+  $("billQ").value = billLabel(k);
+  const key = apiKey(); const url = billUrl(k, day ? day.congress : 119);
+  if (BILLS[k]) { host.innerHTML = billCardHTML(k, BILLS[k], BILLS[k]._live); if (!key || BILLS[k]._live) return; }
+  if (!key) { host.innerHTML = `<div class="bill-card"><h2>${esc(billLabel(k))}</h2><p>This measure isn't on today's Calendar of Business, so it isn't built in. <a href="${url}" target="_blank" rel="noopener">Open it on Congress.gov</a>, or save an API key below to load it here.</p></div>`; return; }
+  if (!BILLS[k]) host.innerHTML = '<p class="small">Loading from Congress.gov…</p>';
+  try {
+    const m = /^([a-z]+)(\d+)$/.exec(k), base = `https://api.congress.gov/v3/bill/${day ? day.congress : 119}/${m[1]}/${m[2]}`;
+    const [b, s] = await Promise.all([fetch(`${base}?format=json&api_key=${encodeURIComponent(key)}`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch(`${base}/summaries?format=json&api_key=${encodeURIComponent(key)}`).then(r => r.ok ? r.json() : {})]);
+    const bill = b.bill, sums = (s.summaries || []).sort((a, z) => (a.updateDate || "").localeCompare(z.updateDate || ""));
+    const last = sums[sums.length - 1];
+    const rec = { n: billLabel(k), u: url, t: bill.title, la: bill.latestAction && bill.latestAction.text, ld: bill.latestAction && bill.latestAction.actionDate, sp: bill.sponsors && bill.sponsors[0] && bill.sponsors[0].fullName, pa: bill.policyArea && bill.policyArea.name, co: bill.cosponsors && bill.cosponsors.count, in: bill.introducedDate };
+    if (last) { const d = new DOMParser().parseFromString(last.text || "", "text/html"); rec.sm = d.body.textContent.replace(/\s+/g, " ").trim(); rec.sv = last.actionDesc; rec.sd = last.actionDate; }
+    if (!rec.sm && BILLS[k] && BILLS[k].sm) Object.assign(rec, { sm: BILLS[k].sm, sv: BILLS[k].sv, sd: BILLS[k].sd });
+    rec._live = true; BILLS[k] = rec; if (currentBill === k) host.innerHTML = billCardHTML(k, rec, true);
+  } catch (e) { if (BILLS[k]) return; host.innerHTML = `<div class="bill-card"><h2>${esc(billLabel(k))}</h2><p>${/404/.test(e.message) ? "Congress.gov hasn't published this measure yet. Measures introduced or submitted today usually appear within a day." : /40[13]/.test(e.message) ? "The Congress.gov API refused the key. Save a valid key below." : `Couldn't load it from the Congress.gov API (${esc(e.message)}).`} <a href="${url}" target="_blank" rel="noopener">Open on Congress.gov</a>.</p></div>`; }
+}
+
+/* Glossary */
+function renderGloss() {
+  const el = document.querySelector('[data-pane="gloss"]');
+  const phrases = NOTES.filter(n => (n.kind === "motion" || n.kind === "chair") && n.gi == null);
+  const caseLinks = set => [...set].slice(0, 4).map(i => `<button class="caseline" data-prec="${i}"><b>${PREC[i].y}</b><span>${esc(PREC[i].t)}</span></button>`).join("");
+  el.innerHTML = `<h2>Glossary</h2><p class="sub">Senate procedural terms and the standard floor phrases. Underlined words in the transcript open here.</p>
+  <div class="tools"><input type="search" id="glQ" placeholder="Filter terms"></div>
+  <h3>Terms</h3><dl class="gl list" id="glList">${GLOSS.map((g, i) => `<div class="entry" id="g-${i}"><dt>${esc(g.t)}</dt><dd>${esc(g.d)}${GL_CASES[i].size ? `<div class="rel">${caseLinks(GL_CASES[i])}</div>` : ""}</dd></div>`).join("")}</dl>
+  <h3>Floor phrases</h3><dl class="gl list" id="glPhr">${phrases.map(n => `<div class="entry" id="n-${n.id}"><dt>${esc(n.title)}</dt><dd><span class="tag ${n.kind === "motion" ? "red" : "navy"}">${n.kind === "motion" ? "Motion" : "Chair"}</span> ${esc(n.text)}${n.rule ? ` <i class="small">${ruleButtons(n.rule)}</i>` : ""}${n.cases.length ? `<div class="rel">${caseLinks(new Set(n.cases))}</div>` : ""}</dd></div>`).join("")}</dl>`;
+  $("glQ").oninput = e => { filterList($("glList"), e.target.value); filterList($("glPhr"), e.target.value); };
+}
+
+/* Precedents */
+function renderPrec() {
+  const el = document.querySelector('[data-pane="prec"]');
+  const cats = [...new Set(PREC.map(p => p.cat))].sort();
+  el.innerHTML = `<h2>Precedents</h2><p class="sub">A history of notable and rare Senate precedents, ${PREC[0].y} to ${PREC[PREC.length - 1].y}.</p>
+  <div class="tools"><input type="search" id="prQ" placeholder="Search precedents"><select id="prSort" aria-label="Order"><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></div>
+  <div class="chipset" id="prCats"><button class="chipbtn" aria-pressed="true" data-cat="">All</button>${cats.map(c => `<button class="chipbtn" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <ol class="list" id="prList">${PREC.map((p, i) => `<li class="entry prec" id="p-${i}" data-cat="${esc(p.cat)}"><div class="yr">${esc(p.y)}</div><div><h4>${esc(p.t)}</h4><div class="small">${esc(p.cat)}${p.when && p.when !== p.y ? " · " + esc(p.when) : ""}</div><div>${esc(p.d)}</div>${p.body ? `<details><summary>Full history</summary>${p.card && p.card !== p.t ? `<p><b>${esc(p.card)}</b></p>` : ""}${p.body.map(b => `<p>${esc(b)}</p>`).join("")}<dl>${Object.entries(p.dl || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>` : ""}</div></li>`).join("")}</ol>`;
+  let cat = "";
+  const apply = () => { const q = $("prQ").value.toLowerCase(); $("prList").querySelectorAll(".entry").forEach(e => e.hidden = (cat && e.dataset.cat !== cat) || (q && !e.textContent.toLowerCase().includes(q))); };
+  $("prQ").oninput = apply;
+  $("prCats").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; cat = b.dataset.cat; $("prCats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); };
+  $("prSort").onchange = e => { const l = $("prList"); [...l.children].reverse().forEach(c => l.appendChild(c)); };
+}
+function renderRules() {
+  const el = document.querySelector('[data-pane="rules"]');
+  const sup = (t, rr) => esc(t).replace(/\\(\d+)\\/g, (_, n) => `<sup><a href="#fn-${rr}-${n}">${n}</a></sup>`);
+  el.innerHTML = `<h2>Standing Rules of the Senate</h2><p class="sub">Text of S. Doc. 113-18, revised to January 24, 2013 (<a href="https://www.govinfo.gov/content/pkg/CDOC-113sdoc18/pdf/CDOC-113sdoc18.pdf" target="_blank" rel="noopener">GovInfo</a>). The 2024 Senate Manual (118th Congress) records no amendments to the rules' text after that date; later changes, such as majority cloture on nominations, were made by precedent.</p>
+  <div class="tools"><input type="search" id="ruQ" placeholder="Search the rules (e.g. cloture, quorum, germane)"><span class="small" id="ruCount"></span></div>
+  <div class="toc" id="ruToc">${RULES.map(r => `<button data-open-rule="r-${r.r}"><b>${r.r}.</b>${esc(r.title)}</button>`).join("")}</div>
+  <div id="ruList">${RULES.map(r => `<section class="rule-sec" id="r-${r.r}"><h4>Rule ${r.r}<small>${esc(r.title)}</small></h4>${r.p.map(p => `<p class="rp i${p.i}"${p.n ? ` id="r-${r.r}-${p.n}"` : ""}>${p.n ? `<span class="pn">${p.n}.</span>${p.f ? `<sup><a href="#fn-${r.r}-${p.f}">${p.f}</a></sup>` : ""} ` : ""}${sup(p.t, r.r)}</p>`).join("")}${r.notes.length ? `<div class="fn">${r.notes.map(([n, t]) => `<div id="fn-${r.r}-${n}"><sup>${n}</sup> ${esc(t)}</div>`).join("")}</div>` : ""}</section>`).join("")}</div>`;
+  let t = 0;
+  $("ruQ").oninput = e => { clearTimeout(t); t = setTimeout(() => {
+    const q = e.target.value.trim().toLowerCase(); let n = 0; $("ruToc").hidden = !!q;
+    $("ruList").querySelectorAll(".rule-sec").forEach(sec => { let any = false;
+      sec.querySelectorAll(".rp").forEach(p => { const hit = !q || p.textContent.toLowerCase().includes(q); p.hidden = !hit; if (hit && q) { any = true; n++; } });
+      sec.hidden = q && !any && !sec.querySelector("h4").textContent.toLowerCase().includes(q); });
+    $("ruCount").textContent = q ? `${n} paragraph${n === 1 ? "" : "s"}` : ""; }, 200); };
+}
+function renderSenators() {
+  const el = document.querySelector('[data-pane="senators"]');
+  const prevQ = $("seQ") ? $("seQ").value : "", prevSpoke = $("seSpoke") ? $("seSpoke").checked : false;
+  const rows = SEN.slice().sort((a, b) => strip(a.last).localeCompare(strip(b.last)));
+  const spokeN = rows.filter(s => SPOKE.has(s.id)).length;
+  el.innerHTML = `<h2>Senators</h2><p class="sub">${rows.length} Senators. Statements today come from the captions; votes are counted from the clerk's calls during each roll call (${FS.history.length} so far today).</p>
+  <div class="tools"><input type="search" id="seQ" placeholder="Name, state or party"><label class="toggle"><input type="checkbox" id="seSpoke"> Spoke today (${spokeN})</label></div>
+  <ul class="list" id="seList">${rows.map(s => {
+    const paras = [...(SPOKE.get(s.id) || [])].sort((a, b) => a - b);
+    const votes = FS.history.map(h => h.votes.has(s.id) ? { h, v: h.votes.get(s.id) } : null).filter(Boolean);
+    return `<li class="entry senrow" id="sen-${s.id}" data-spoke="${paras.length ? 1 : 0}">${s.photo ? `<img src="${s.photo}" alt="" loading="lazy">` : "<span></span>"}<div>
+      <div class="nm">${esc(senName(s))} <span class="small">${esc(s.party)} · ${esc(s.state)}</span></div>
+      ${paras.length ? `<div class="acts"><span class="small">Spoke:</span>${paras.map(pid => `<button class="jumpbtn" data-jump-para="${pid}">${timeLabel(M.paras[pid])}</button>`).join("")}</div>` : ""}
+      ${votes.length ? `<div class="acts"><span class="small">Votes:</span>${votes.map(({ h, v }) => `<span class="small" title="${esc(h.q)}${h.result ? " · " + esc(h.result) : ""}"><span class="${v ? "vote-aye" : "vote-no"}">${v ? "aye" : "no"}</span> ${esc((h.q || "").replace(/^(The question is on |Cloture on )/, m => m === "Cloture on " ? "cloture, " : "").slice(0, 46))}${(h.q || "").length > 46 ? "…" : ""}</span>`).join(" · ")}</div>` : ""}
+      <div class="acts"><a class="small" href="https://bioguide.congress.gov/search/bio/${s.id}" target="_blank" rel="noopener">Biographical Directory</a></div></div></li>`; }).join("")}</ul>`;
+  const apply = () => { const q = $("seQ").value.toLowerCase(), sp = $("seSpoke").checked;
+    $("seList").querySelectorAll(".entry").forEach(e => e.hidden = (sp && e.dataset.spoke !== "1") || (q && !e.textContent.toLowerCase().includes(q))); };
+  $("seQ").value = prevQ; $("seSpoke").checked = prevSpoke;
+  $("seQ").oninput = apply; $("seSpoke").onchange = apply; apply();
+}
+function jumpToPara(pid) {
+  hideTip(true);
+  if (isPhone()) setView("tx");
+  if (UI.paused) resume(false);
+  UI.follow = false; $("jump").hidden = false;
+  const g = txEl.querySelector(`[data-p="${pid}"]`); if (!g) return;
+  g.scrollIntoView({ block: "center" });
+  const first = g.querySelector(".para"); if (first) { first.classList.add("target"); setTimeout(() => first.classList.remove("target"), 2200); }
+}
+const RENDER = { state: () => renderState(), votes: () => renderVotes(), summary: () => renderSummary(), watch: () => renderWatch(), record: () => renderRecord(), exec: renderExec, cob: renderCob, bills: renderBills, senators: renderSenators, rules: renderRules, gloss: renderGloss, prec: renderPrec };
+
+/* ───────── Hover cards and clicks ───────── */
+const tip = $("tip"); let tipFor = null, tipPinned = false, tipTimer = 0;
+const KIND_LABEL = { motion: "Motion or request", chair: "Action by the chair", term: "Procedural term" };
+function caseButtons(ids) { return ids.slice(0, 3).map(i => { const c = PREC[i]; return `<button class="caseline" data-prec="${i}"><b>${esc(c.y)}</b><div><span>${esc(c.t)}</span><small>${esc(c.d)}</small></div></button>`; }).join(""); }
+function tipFromEl(el) {
+  if (el.dataset.n != null) {
+    const n = NOTES[+el.dataset.n];
+    return `<div class="tk ${n.kind}">${KIND_LABEL[n.kind]}</div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${n.rule ? `<div class="rule">${ruleButtons(n.rule)}</div>` : ""}${n.cases.length ? `<div class="tc"><h4>Precedents</h4>${caseButtons(n.cases)}</div>` : ""}<div class="more"><button data-open-note="${n.id}">Open in glossary</button>${n.cases.length ? `<button data-open-prec="${n.cases[0]}">Precedent history</button>` : ""}</div>`;
+  }
+  if (el.dataset.rule) {
+    const [, r, n] = /^r-([IVXL]+)(?:-(\d+))?$/.exec(el.dataset.rule), rule = RULE_BY.get(r);
+    const p = n ? rule.p.find(x => x.n === n) : rule.p[0];
+    const txt = p ? p.t.replace(/\\\d+\\/g, "") : "";
+    return `<div class="tk chair">Standing Rules of the Senate</div><h3>Rule ${r}${n ? ", paragraph " + n : ""}</h3><div class="rule">${esc(rule.title)}</div><p>${esc(txt.slice(0, 420))}${txt.length > 420 ? "…" : ""}</p><div class="more"><button data-open-rule="${el.dataset.rule}">Read the rule</button></div>`;
+  }
+  if (el.dataset.b) {
+    const k = el.dataset.b, b = BILLS[k];
+    return `<div class="tk bill">Measure</div><h3>${esc(billLabel(k))}</h3>${b ? `<p>${esc(b.t)}</p>${b.la ? `<div class="rule">Latest action (${esc(b.ld)}): ${esc(b.la)}</div>` : ""}${b.sm ? `<p class="small">${esc(b.sm.slice(0, 260))}${b.sm.length > 260 ? "…" : ""}</p>` : ""}` : `<p class="small">Not on today's Calendar of Business.</p>`}<div class="more">${watchBtn("b:" + k)}<button data-open-bill="${k}">Open in bill viewer</button><a href="${b && b.u || billUrl(k, day ? day.congress : 119)}" target="_blank" rel="noopener">Congress.gov</a></div>`;
+  }
+  if (el.dataset.cal) {
+    const n = NOM_BY_CAL.get(el.dataset.cal);
+    return `<div class="tk bill">${el.classList.contains("nomi") ? "Nominee · " : ""}Executive Calendar No. ${esc(el.dataset.cal)}</div>${n ? `<h3>${esc(n.pn)}</h3><p>${esc(n.text)}</p><div class="rule">${esc(n.rep)}</div><div class="more">${watchBtn("c:" + n.cal)}<button data-open-nom="${n.cal}">Open in Executive Calendar</button></div>` : `<p class="small">Not listed on today's Executive Calendar (it may already have been confirmed).</p>`}`;
+  }
+  if (el.dataset.order) {
+    const o = ORDER_BY_NO.get(el.dataset.order);
+    return `<div class="tk bill">Calendar of Business, Order No. ${esc(el.dataset.order)}</div>${o ? `<h3>${esc(o.measure)}</h3><p>${esc(o.title)}</p><div class="more"><button data-open-order="${o.order}">Open in Calendar of Business</button><button data-open-bill="${o.key}">Open in bill viewer</button></div>` : `<p class="small">Not listed on today's Calendar of Business.</p>`}`;
+  }
+  if (el.dataset.sen) {
+    const s = SEN.find(x => x.id === el.dataset.sen); if (!s) return "";
+    return `<div class="tk senator">Senator</div><div class="sen">${s.photo ? `<img src="${s.photo}" alt="">` : ""}<div><h3>${esc(senName(s))}</h3><p>${esc(s.party)} · ${esc(s.state)}</p><div class="more">${watchBtn("s:" + s.id)}<button data-open-sen="${s.id}">Open in Senators</button><a href="https://bioguide.congress.gov/search/bio/${s.id}" target="_blank" rel="noopener">Biographical Directory</a></div><p class="small" style="margin-top:6px">Official portrait courtesy of the U.S. Senate Historical Office.</p></div></div>`;
+  }
+  return "";
+}
+function placeTip(el) {
+  if (MOBILE) { tip.style.top = tip.style.left = ""; return; }
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
+  let top = r.bottom + gap; if (top + h > innerHeight - 8 && r.top - gap - h > 8) top = r.top - gap - h;
+  tip.style.top = Math.max(8, Math.min(top, innerHeight - h - 8)) + "px";
+  tip.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
+}
+function showTip(el, pin) {
+  clearTimeout(tipTimer); const html = tipFromEl(el); if (!html) return;
+  if (tipFor && tipFor !== el) tipFor.classList.remove("on");
+  tipFor = el; tipPinned = !!pin; el.classList.add("on"); tip.innerHTML = (MOBILE ? '<button class="tipx" aria-label="Close">×</button>' : "") + html; tip.hidden = false; placeTip(el);
+}
+function hideTip(now) {
+  clearTimeout(tipTimer);
+  const go = () => { tip.hidden = true; if (tipFor) tipFor.classList.remove("on"); tipFor = null; tipPinned = false; };
+  now ? go() : (tipTimer = setTimeout(go, 220));
+}
+const HOVER_SEL = ".pa, [data-sen]";
+const canHover = !MOBILE && matchMedia("(hover: hover)").matches;
+document.addEventListener("mouseover", e => {
+  if (!canHover) return; const el = e.target.closest(HOVER_SEL);
+  if (el && !el.closest("#tip")) { if (!tipPinned || el === tipFor) { clearTimeout(tipTimer); tipTimer = setTimeout(() => showTip(el, false), tipFor ? 0 : 150); } }
+  else if (e.target.closest("#tip")) clearTimeout(tipTimer);
+});
+document.addEventListener("mouseout", e => {
+  if (!canHover || tipPinned) return;
+  if (e.target.closest(HOVER_SEL + ", #tip") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(HOVER_SEL + ", #tip"))) hideTip(false);
+});
+function openFor(el) {
+  if (el.dataset.n != null) { const n = NOTES[+el.dataset.n]; openTab("gloss", n.gi != null ? "g-" + n.gi : "n-" + n.id); }
+  else if (el.dataset.b) { openTab("bills"); showBill(el.dataset.b); }
+  else if (el.dataset.cal) openTab("exec", "nom-" + el.dataset.cal);
+  else if (el.dataset.rule) openTab("rules", el.dataset.rule);
+  else if (el.dataset.sen) openTab("senators", "sen-" + el.dataset.sen);
+  else if (el.dataset.order) openTab("cob", "ord-" + el.dataset.order);
+}
+document.addEventListener("click", e => {
+  const t = e.target;
+  const jp = t.closest("[data-jump-para]"); if (jp) { jumpToPara(+jp.dataset.jumpPara); return; }
+  const sk = t.closest("time[data-seek]"); if (sk && sk.textContent) { openVideo(+sk.dataset.seek); return; }
+  const act = t.closest("[data-open-note],[data-open-prec],[data-prec],[data-open-bill],[data-open-nom],[data-open-order],[data-goto-order],[data-open-rule],[data-open-sen]");
+  if (act) {
+    hideTip(true);
+    if (act.dataset.openNote != null) { const n = NOTES[+act.dataset.openNote]; openTab("gloss", n.gi != null ? "g-" + n.gi : "n-" + n.id); }
+    else if (act.dataset.openPrec != null) openTab("prec", "p-" + act.dataset.openPrec);
+    else if (act.dataset.prec != null) openTab("prec", "p-" + act.dataset.prec);
+    else if (act.dataset.openBill) { openTab("bills"); showBill(act.dataset.openBill); }
+    else if (act.dataset.openNom) openTab("exec", "nom-" + act.dataset.openNom);
+    else if (act.dataset.openSen) openTab("senators", "sen-" + act.dataset.openSen);
+    else if (act.dataset.openRule) { openTab("rules", act.dataset.openRule); const q = $("ruQ"); if (q && q.value) { q.value = ""; q.dispatchEvent(new Event("input")); setTimeout(() => openTab("rules", act.dataset.openRule), 260); } }
+    else if (act.dataset.openOrder || act.dataset.gotoOrder) openTab("cob", "ord-" + (act.dataset.openOrder || act.dataset.gotoOrder));
+    return;
+  }
+  const el = t.closest(HOVER_SEL);
+  if (el && !el.closest("#tip")) {
+    if (canHover) { openFor(el); return; }   // desktop: hover explains, click opens the reference
+    if (tipFor === el && tipPinned) hideTip(true); else showTip(el, true);   // touch: tap shows the card, which has the open button
+    return;
+  }
+  if (!t.closest("#tip")) hideTip(true);
+});
+scrollEl.addEventListener("scroll", () => { if (!tip.hidden && !tipPinned) hideTip(true); else if (tipFor) { tipFor.isConnected ? placeTip(tipFor) : hideTip(true); } }, { passive: true });
+$("deskScroll").addEventListener("scroll", () => { if (!tip.hidden) hideTip(true); }, { passive: true });
+
+/* ───────── Caption feed ───────── */
+const F = { segs: [], next: 0, results: new Map(), inflight: 0, ended: false, lastGrowth: Date.now(), total: 0, loadedInitial: false };
+async function get(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.text(); }
+async function pollPlaylist() {
+  let txt;
+  try { txt = await get(LIVE_HOST + day.fname + "/master/text_1.m3u8?_=" + Date.now()); errorNote = ""; }
+  catch (e) {
+    if (e.status === 404 && !F.segs.length && loadSaved()) return;
+    if (e.status === 404 && !F.segs.length) { setStatus("", "Not in session"); $("txEmpty").innerHTML = `<h2>No floor stream yet for ${day.label}.</h2><p>The Senate Recording Studio usually starts the stream shortly before the Senate convenes. This page checks again every few seconds.</p>`; }
+    else { errorNote = `Can't reach the caption stream (${esc(e.message)}). Retrying.`; setStatus("", "Reconnecting"); }
+    updateStrip(); return;
+  }
+  const segs = []; let dur = 0, total = 0;
+  for (const line of txt.split("\n")) { const m = /^#EXTINF:([\d.]+)/.exec(line); if (m) { dur = +m[1]; continue; } if (/\.vtt/.test(line)) { segs.push({ uri: line.trim(), dur }); total += dur; } }
+  F.ended = /#EXT-X-ENDLIST/.test(txt); if (F.ended && F.loadedInitial) saveTranscript();
+  if (segs.length > F.segs.length) F.lastGrowth = Date.now();
+  if (!streamStartMs && segs.length) {
+    const key = "sfl:start:" + day.fname;
+    streamStartMs = store.get(key, null) || (F.ended ? null : Date.now() - total * 1000 - 20000);
+    if (streamStartMs) store.set(key, streamStartMs);
+    offerBookmark();
+  }
+  F.segs = segs; F.total = total;
+  if (F.ended) setStatus("", "Adjourned · stream ended"); else if (Date.now() - F.lastGrowth > 90000) setStatus("", "Stream paused"); else setStatus("live", "In session · live");
+  pump();
+}
+function pump() {
+  while (F.inflight < FETCH_CONCURRENCY && F.next < F.segs.length) {
+    const i = F.next++; F.inflight++;
+    fetchSeg(i).then(c => F.results.set(i, c)).catch(() => F.results.set(i, [])).finally(() => { F.inflight--; drain(); pump(); });
+  }
+}
+async function fetchSeg(i, tries = 0) {
+  try { return parseVtt(await get(LIVE_HOST + day.fname + "/master/" + F.segs[i].uri)); }
+  catch (e) { if (e.status !== 404 && tries < 2) { await new Promise(r => setTimeout(r, 800 * (tries + 1))); return fetchSeg(i, tries + 1); } throw e; }
+}
+let ingested = 0;
+function drain() {
+  let changed = false;
+  while (F.results.has(ingested)) { for (const c of F.results.get(ingested)) ingestWindow(c.t, c.lines); F.results.delete(ingested); ingested++; changed = true; }
+  if (!F.loadedInitial) { if (F.segs.length - ingested > 3) loadingNote = `Loading earlier proceedings: ${Math.round(100 * ingested / F.segs.length)}%`; else { F.loadedInitial = true; loadingNote = ""; renderBanner(); } updateStrip(); }
+  if (changed) flush();
+}
+
+/* ───────── Floor log ───────── */
+let floorSeen = null, floorUnseen = 0, floorFirst = true, lastFloor = null;
+function classify(text) {
+  const chips = [];
+  const vote = /^(.*?)(?:,)?\s*(\d{1,3})\s*-\s*(\d{1,3})\s*:/.exec(text);
+  if (vote) { const neg = /\bnot\b|rejected|failed|defeated/i.test(vote[1]); chips.push([neg ? "red" : "yes", vote[1].trim()], ["", `${vote[2]}–${vote[3]}`]); }
+  if (/unanimous consent/i.test(text)) chips.push(["navy", "Unanimous consent"]);
+  if (/\b(convened|adjourned|recessed|stands in recess)\b/i.test(text)) chips.push(["", "Session"]);
+  return chips;
+}
+async function pollFloor() {
+  let posts;
+  try { const r = await fetch(`${PPG_API}?slug=${day.slug}&_fields=modified,link,content&_=${Date.now()}`, { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); posts = await r.json(); }
+  catch (e) { $("floorMeta").textContent = "Couldn't reach the floor log; retrying each minute."; return; }
+  const key = "sfl:floor:" + day.slug; if (!floorSeen) floorSeen = store.get(key, {});
+  if (!posts.length) { $("floor").innerHTML = `<li class="entry small">The Press Gallery hasn't posted today's floor log yet. It usually appears shortly after the Senate convenes.</li>`; return; }
+  const post = posts[0]; $("ppgLink").href = post.link;
+  const doc = new DOMParser().parseFromString(post.content.rendered, "text/html");
+  const items = [...doc.querySelectorAll("p, li")].map(n => n.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const counts = {}, now = Date.now(); let fresh = 0;
+  const rows = items.map(text => { counts[text] = (counts[text] || 0) + 1; const k = text + "#" + counts[text]; if (!(k in floorSeen)) { floorSeen[k] = floorFirst ? 0 : now; if (!floorFirst) fresh++; } return { text, seen: floorSeen[k] }; });
+  store.set(key, floorSeen);
+  const before = FLOOR_CALS.size + FLOOR_ORDERS.size;
+  rows.forEach(r => { let m; const a = /Executive Calendar\s*#\s*(\d+)/gi; while ((m = a.exec(r.text))) FLOOR_CALS.add(m[1]); const b = /\bCal\.\s*#\s*(\d+)/gi; while ((m = b.exec(r.text))) FLOOR_ORDERS.add(m[1]); });
+  lastFloor = { rows, now }; renderFloor();
+  $("floorMeta").textContent = `From the Senate Periodical Press Gallery · ${rows.length} entries · checked ${fmtClock(now)}`;
+  if (FLOOR_CALS.size + FLOOR_ORDERS.size !== before) { rendered.exec = rendered.cob = false; if (panelTab === "exec" || panelTab === "cob") { RENDER[panelTab](); rendered[panelTab] = true; } }
+  if (fresh && panelTab !== "log") { floorUnseen += fresh; document.querySelectorAll("[data-badge]").forEach(b => b.textContent = `(${floorUnseen})`); }
+  floorFirst = false;
+}
+function renderFloor() {
+  if (!lastFloor) return; const { rows, now } = lastFloor; const ol = $("floor"); ol.innerHTML = "";
+  rows.slice().reverse().forEach(r => {
+    const li = document.createElement("li"); li.className = "entry act" + (r.seen && now - r.seen < 10 * 60000 ? " fresh" : "");
+    const chips = classify(r.text).map(([c, l]) => `<span class="tag ${c}">${esc(l)}</span>`).join("");
+    CUR_PID = "log";
+    li.innerHTML = `<div class="row"><time>${r.seen ? fmtClock(r.seen) : "Earlier"}</time>${chips}</div><div class="txt">${annotate(r.text, false, true)}</div>`;
+    CUR_PID = null;
+    ol.appendChild(li);
+  });
+  renderMentioned();
+  refreshLive(true);
+}
+
+/* ───────── Floor video (HLS from the Senate Recording Studio) ───────── */
+let hls = null;
+const vid = $("vid");
+function placeDock() { const dock = $("vdock"); if (isPhone()) { if (dock.parentNode !== document.body) $("panes").before(dock); } else if (dock.parentNode === document.body) $("tabs").before(dock); }
+function openVideo(seekT) {
+  $("vdock").hidden = false; placeDock(); $("videoBtn").classList.add("primary");
+  if (!hls && !vid.src) {
+    const src = LIVE_HOST + day.fname + "/master.m3u8";
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ startPosition: seekT != null ? Math.max(0, seekT - 3) : -1, capLevelToPlayerSize: true });
+      hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) $("vState").innerHTML = `Video unavailable (${esc(d.details)}). <a href="https://www.senate.gov/floor/index.htm" target="_blank" rel="noopener">Watch on senate.gov</a>`; });
+      hls.loadSource(src); hls.attachMedia(vid);
+    } else if (vid.canPlayType("application/vnd.apple.mpegurl")) vid.src = src;
+    else { $("vState").innerHTML = `This browser can't play the stream. <a href="https://www.senate.gov/floor/index.htm" target="_blank" rel="noopener">Watch on senate.gov</a>`; return; }
+    vid.play().catch(() => {});
+    if (seekT != null && !hls) seekVideo(seekT);
+    else if (seekT != null) $("vState").textContent = `Playing from ${streamStartMs ? fmtClock(streamStartMs + seekT * 1000) : fmtElapsed(seekT)} ET`;
+    return;
+  }
+  if (seekT != null) seekVideo(seekT); else vid.play().catch(() => {});
+}
+function seekVideo(t) {
+  const go = () => { try { vid.currentTime = Math.max(0, t - 3); } catch {} vid.play().catch(() => {}); $("vState").textContent = `Playing from ${streamStartMs ? fmtClock(streamStartMs + t * 1000) : fmtElapsed(t)} ET`; };
+  vid.readyState >= 1 ? go() : vid.addEventListener("loadedmetadata", go, { once: true });
+}
+function closeVideo() { vid.pause(); $("vdock").hidden = true; $("videoBtn").classList.remove("primary"); }
+$("videoBtn").onclick = () => $("vdock").hidden ? openVideo() : closeVideo();
+$("vClose").onclick = closeVideo;
+$("vLive").onclick = () => { const edge = hls && hls.liveSyncPosition != null ? hls.liveSyncPosition : (vid.seekable.length ? vid.seekable.end(vid.seekable.length - 1) - 10 : null); if (edge != null) vid.currentTime = edge; vid.play().catch(() => {}); $("vState").textContent = "Live"; };
+window.addEventListener("resize", () => { if (!$("vdock").hidden) placeDock(); });
+
+/*__FEATURES__*/
+
+/* ───────── Boot ───────── */
+async function pickDay() {
+  const now = Date.now(); let d = dayInfo(now);
+  if (d.hour < 6) { const y = dayInfo(now - 6 * 3600e3); try { const t = await get(LIVE_HOST + y.fname + "/master/text_1.m3u8?_=" + now); if (/\.vtt/.test(t) && !/#EXT-X-ENDLIST/.test(t)) d = y; } catch {} }
+  return d;
+}
+(async function boot() {
+  day = await pickDay();
+  $("dayLabel").textContent = day.label;
+  $("congressLine").textContent = `${ordinal(day.congress)} Congress, ${day.session === 1 ? "First" : "Second"} Session`;
+  $("videoLink").href = `https://www.senate.gov/isvp/?type=live&comm=stv&filename=${day.fname}`;
+  openTab(panelTab); setView(isPhone() ? "tx" : "tx");
+  pollPlaylist(); pollFloor();
+  setInterval(pollPlaylist, CAPTION_POLL_MS); setInterval(pollFloor, FLOOR_POLL_MS);
+  setInterval(() => { if (Date.now() - F.lastGrowth > 90000 && !F.ended && F.segs.length) setStatus("", "Stream paused"); }, 15000);
+})();
+</script>
+</body>
+</html>
